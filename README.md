@@ -4,16 +4,17 @@
 
 ## Что внутри
 
-- `install.sh` — ставит `yay`, все пакеты из списков, копирует конфиги, восстанавливает `/etc/hosts`, подключает плагины Noctalia, включает пользовательские сервисы и ставит/настраивает `b4`.
-- `packages/official.txt` — явно установленные пакеты из официальных репозиториев.
+- `install.sh` — подключает репозиторий CachyOS, ставит `yay`, все пакеты из списков, драйвер под найденную видеокарту, копирует конфиги, восстанавливает `/etc/hosts`, настраивает `scx_bpfland`/Gaming и performance, подключает плагины Noctalia, включает пользовательские сервисы и ставит/настраивает `b4`.
+- `packages/official.txt` — явно установленные пакеты из официальных репозиториев (без GPU-специфичных, их ставит ветвление в `install.sh`).
 - `packages/aur.txt` — явно установленные AUR-пакеты.
-- `packages/all.txt` — общий список явно установленных пакетов.
+- `packages/all.txt` — общий список явно установленных пакетов, включая вариант с AMD.
 - `configs/.config/` — пользовательские конфиги из `~/.config`.
 - `configs/home/` — dotfiles и файлы из домашней директории, включая:
   - `.local/bin/vault-volume-lock` — скрипт, который держит все ALSA-контролы карт с именем `Vault` на 100 % и включёнными;
   - `.local/bin/hyprcfg-discord-fix` — сторож, который ждёт появления Discord и ставит фикс OpenH264 в `~/.local`;
   - `.local/state/noctalia/settings.toml` — источники и включённые плагины Noctalia.
 - `system/hosts` — кастомные записи для `/etc/hosts` (GitHub, Telegram, Discord).
+- `system/scx_loader.toml` — конфиг `scx_loader`: `scx_bpfland` и режим `Gaming` по умолчанию.
 - `b4/b4.json` — безопасная копия конфига b4 (кнопка **Settings → System → Backup → Скачать безопасную копию**, b4 `v1.93.0`).
 - `b4/b4.service` — systemd-юнит b4 для справки; установщик b4 создаёт свой.
 
@@ -59,6 +60,28 @@ B4_VERSION=v1.93.0 ./install.sh
 
 Noctalia сама скачает плагины из этих git-источников при первом запуске после установки.
 
+### Репозиторий CachyOS
+
+Установщик сам добавит в `/etc/pacman.conf` секцию `[cachyos]` с `Include = /etc/pacman.d/cachyos-mirrorlist`, скачает официальный mirrorlist, если его нет, импортирует ключ `CachyOS <admin@cachyos.org>` и выполнит `pacman -Sy`. Поэтому `linux-cachyos`, `linux-cachyos-headers`, `cachyos-keyring`, `cachyos-mirrorlist`, `scx-*` и GPU-драйверы ставятся именно из CachyOS.
+
+### Видеокарта и ядро
+
+GPU определяется по `/sys/class/drm/card*/device/vendor` (с запасным вариантом через `lspci`):
+
+- **NVIDIA** (`0x10de`) — ставится `nvidia-open-dkms`, `nvidia-utils`, `lib32-nvidia-utils`, `nvidia-settings`, `linux-firmware-nvidia`. В `/etc/mkinitcpio.conf` выставляется `MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)`, в `/etc/kernel/cmdline` добавляется `nvidia_drm.modeset=1`. DKMS-вариант выбран намеренно: он собирает модули и для `linux-cachyos`, и для установленных `linux-zen`.
+- **AMD** (`0x1002`) — ставится `mesa`, `lib32-mesa`, `vulkan-radeon`, `lib32-vulkan-radeon`, `linux-firmware-radeon` (RADV входит в `vulkan-radeon`). Модули NVIDIA из `MODULES` и параметр `nvidia_drm.modeset` удаляются.
+- Если GPU не определился — пакеты драйвера и `MODULES`/`cmdline` не трогаются.
+
+В обоих известных случаях в конце выполняется `sudo mkinitcpio -P`.
+
+### scx_bpfland и Gamemode
+
+`system/scx_loader.toml` ставится в `/etc/scx_loader/config.toml`, включён `scx_loader.service`. По умолчанию запускается `scx_bpfland` в режиме `Gaming` (`-m all`); остальные режимы также прописаны. Переключение в Gaming идёт через `gamemoded.service`, который установщик включает для пользователя.
+
+### Режим питания
+
+Включается `power-profiles-daemon.service` и выполняется `powerprofilesctl set performance`.
+
 ### Громкость Vault
 
 `vault-volume-lock.service` запускает `~/.local/bin/vault-volume-lock`: он реагирует на события `alsactl monitor` и раз в 3 секунды делает контрольную перепроверку, выставляя 100 % и снимая mute на всех громкостных контролах карт `Vault` (в системе их две — `Vault` и `Vault_1`). Разбор вывода `amixer` идёт без внешних `sed`, поэтому расход CPU минимальный. Интервал перепроверки меняется через `VAULT_LOCK_INTERVAL` в окружении сервиса. Установщик включает сервис для текущего пользователя. Если user-сессия systemd недоступна, сервис нужно включить вручную после входа.
@@ -71,6 +94,6 @@ Noctalia сама скачает плагины из этих git-источни
 
 - Скрипт копирует конфиги в `$HOME` с перезаписью существующих файлов.
 - `settings.toml` содержит пользовательские пути (в частности, путь к обоям `~/Изображения/wallhaven-dg5kkm.jpg`) и геопозицию для погоды — при необходимости поправь их под свою систему.
-- Пакеты `cachyos-*`, `linux-cachyos`, `scx-*` и подобные требуют репозиториев CachyOS.
+- Пакеты `cachyos-*`, `linux-cachyos`, `scx-*` и подобные ставятся из репозитория CachyOS; установщик добавляет его автоматически.
 - В `b4/b4.json` токен MCP заменён на `[redacted]` — это безопасно для публичного репозитория. Токен можно получить/создать заново в web UI b4.
 - Не выложены кеши, cookies, базы данных, история команд, `~/.config/pulse/cookie`, `~/.config/opencode/service.json` и полный b4-бэкап `tar.gz`, так как он содержит секреты.
