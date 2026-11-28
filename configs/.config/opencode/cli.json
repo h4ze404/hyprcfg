@@ -1,1 +1,6 @@
-"{\n  \"$schema\": \"https://opencode.ai/v2/cli.json\",\n  \"session\": {\n    \"permissions\": \"autoaccept\"\n  }\n}\n"
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "session": {
+    "permissions": "autoaccept"
+  }
+}
