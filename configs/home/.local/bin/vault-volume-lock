@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 # Держит все громкостные контролы ALSA-карт с именем Vault на 100 %.
-# Реагирует на события alsactl monitor + делает периодическую перепроверку.
+# Реагирует на события alsactl monitor + редкая перепроверка на всякий случай.
+# Раз в секунду тут ничего не парсится: только события и INTERVAL.
 
 set -u
 
-INTERVAL="${VAULT_LOCK_INTERVAL:-1}"
+INTERVAL="${VAULT_LOCK_INTERVAL:-3}"
 
 vault_cards() {
-    while read -r idx name _; do
-        case "$name" in
-            *Vault*) printf '%s\n' "$idx" ;;
-        esac
-    done < <(sed -nE 's/^[[:space:]]*([0-9]+)[[:space:]]+\[([^]]+)\].*/\1 \2/p' /proc/asound/cards)
+    local line
+    while IFS= read -r line; do
+        [[ $line =~ ^[[:space:]]*([0-9]+)[[:space:]]+\[([^]]+)\] ]] || continue
+        [[ ${BASH_REMATCH[2]} == *Vault* ]] && printf '%s\n' "${BASH_REMATCH[1]}"
+    done < /proc/asound/cards
 }
 
 set_ctl() {
@@ -20,34 +21,36 @@ set_ctl() {
 }
 
 enforce() {
-    local card output line ctl hasvol bad pct
-    for card in $(vault_cards); do
+    local cards=() card output line ctl hasvol bad pct
+    while IFS= read -r card; do
+        cards+=("$card")
+    done < <(vault_cards)
+    (( ${#cards[@]} )) || return 0
+
+    for card in "${cards[@]}"; do
         output=$(amixer -c "$card" 2>/dev/null) || continue
         ctl=""
         hasvol=0
         bad=0
         while IFS= read -r line; do
-            if [[ "$line" == "Simple mixer control "* ]]; then
-                if (( hasvol && bad )); then
-                    set_ctl "$card" "$ctl"
+            if [[ $line == "Simple mixer control "* ]]; then
+                (( hasvol && bad )) && set_ctl "$card" "$ctl"
+                if [[ $line =~ ^Simple\ mixer\ control\ \'([^\']+)\',([0-9]+) ]]; then
+                    ctl="${BASH_REMATCH[1]},${BASH_REMATCH[2]}"
+                else
+                    ctl=""
                 fi
-                ctl=$(sed -nE "s/^Simple mixer control '([^']+)',([0-9]+).*/\1,\2/p" <<< "$line")
                 hasvol=0
                 bad=0
-            elif [[ "$line" == *Capabilities:* ]]; then
-                case "$line" in
-                    *volume*) hasvol=1 ;;
-                    *)        hasvol=0 ;;
-                esac
-            elif (( hasvol )) && [[ "$line" == *": Playback "* || "$line" == *": Capture "* ]]; then
-                pct=$(sed -nE 's/.*\[([0-9]+)%\].*/\1/p' <<< "$line")
-                [[ "$pct" == 100 ]] || bad=1
-                [[ "$line" == *"[off]"* ]] && bad=1
+            elif [[ $line == *Capabilities:* ]]; then
+                if [[ $line == *volume* ]]; then hasvol=1; else hasvol=0; fi
+            elif (( hasvol )) && [[ $line == *": Playback "* || $line == *": Capture "* ]]; then
+                if [[ $line =~ \[([0-9]+)%\] ]]; then pct="${BASH_REMATCH[1]}"; else pct=""; fi
+                [[ $pct == 100 ]] || bad=1
+                [[ $line == *"[off]"* ]] && bad=1
             fi
         done <<< "$output"
-        if (( hasvol && bad )); then
-            set_ctl "$card" "$ctl"
-        fi
+        (( hasvol && bad )) && set_ctl "$card" "$ctl"
     done
 }
 
