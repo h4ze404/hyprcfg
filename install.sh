@@ -3,6 +3,7 @@ set -euo pipefail
 
 REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 B4_VERSION="${B4_VERSION:-v1.93.0}"
+LY_TTY="${LY_TTY:-tty2}"
 HOSTS_BEGIN="# >>> hyprcfg custom hosts >>>"
 HOSTS_END="# <<< hyprcfg custom hosts <<<"
 
@@ -63,6 +64,18 @@ fi
 if (( ${#AUR_PKGS[@]} )); then
   yay -S --needed --noconfirm "${AUR_PKGS[@]}"
 fi
+
+say "Ly и uwsm"
+for pkg in ly uwsm; do
+  if ! pacman -Q "$pkg" >/dev/null 2>&1; then
+    yay -S --needed --noconfirm "$pkg"
+  fi
+done
+if command -v systemctl >/dev/null 2>&1; then
+  sudo systemctl enable --now "ly@${LY_TTY}.service" 2>/dev/null ||
+    echo "Не удалось включить ly@${LY_TTY}.service" >&2
+fi
+echo "Ly будет появляться на ${LY_TTY}; сессия hyprland-uwsm доступна в списке."
 
 say "Определение видеокарты"
 gpu="unknown"
