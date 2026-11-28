@@ -23,7 +23,6 @@ jq
 kde-gtk-config
 kitty
 lib32-gamemode
-lib32-nvidia-utils
 libpulse
 limine
 linux-cachyos
@@ -42,9 +41,6 @@ noctalia
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
-nvidia-open-dkms
-nvidia-settings
-nvidia-utils
 pahole
 pipewire
 pipewire-alsa
