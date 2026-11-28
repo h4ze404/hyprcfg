@@ -1,0 +1,9 @@
+default_sched = "scx_bpfland"
+default_mode = "Gaming"
+
+[scheds.scx_bpfland]
+auto_mode = ["-m", "auto"]
+gaming_mode = ["-m", "all"]
+lowlatency_mode = ["-m", "performance"]
+powersave_mode = ["-s", "20000", "-m", "powersave"]
+server_mode = ["-s", "20000"]
