@@ -29,6 +29,8 @@ configs/.config/opencode/cli.json
 configs/.config/opencode/opencode.json
 configs/.config/systemd/user/discord-openh264.service
 configs/.config/systemd/user/discord-openh264.timer
+configs/.config/systemd/user/hyprcfg-discord-fix.service
+configs/.config/systemd/user/hyprcfg-discord-fix.timer
 configs/.config/systemd/user/vault-volume-lock.service
 configs/.config/trashrc
 configs/.config/user-dirs.dirs
@@ -40,6 +42,7 @@ configs/home/.bash_logout
 configs/home/.bash_profile
 configs/home/.bashrc
 configs/home/.hidden
+configs/home/.local/bin/hyprcfg-discord-fix
 configs/home/.local/bin/vault-volume-lock
 configs/home/.local/state/noctalia/settings.toml
 configs/home/.profile
