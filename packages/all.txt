@@ -54,7 +54,6 @@ nvidia-settings
 nvidia-utils
 opencode-desktop-bin
 osu-lazer-bin
-pahole
 pipewire
 pipewire-alsa
 pipewire-jack
