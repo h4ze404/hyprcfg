@@ -45,3 +45,7 @@ if status is-interactive
         fastfetch --config "$HOME/.config/fastfetch/config.jsonc"
     end
 end
+
+# ─── NVIDIA · лимит кеша шейдеров (8 GiB) ───────────────────────────────────
+set -gx __GL_SHADER_DISK_CACHE 1
+set -gx __GL_SHADER_DISK_CACHE_SIZE 8589934592
