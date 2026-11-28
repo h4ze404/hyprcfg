@@ -308,8 +308,13 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 -- Browser
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
--- Toggle floating window
-hl.bind(mainMod .. " + A", hl.dsp.window.float({ action = "toggle" }))
+-- Win+A: развернуть плавающее окно на весь экран, не выходя из floating
+hl.bind(mainMod .. " + A", function()
+  local win = hl.get_active_window()
+  if not win or not win.floating then return end
+  hl.dispatch(hl.dsp.window.fullscreen({ window = win, mode = "maximized", action = "toggle" }))
+end)
+-- Win+W: включить/выключить плавающее состояние окна
 hl.bind(mainMod .. " + W", hl.dsp.window.float({ action = "toggle" }))
 -- Stretch window to fill the whole screen (maximized)
 hl.bind(mainMod .. " + D", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
