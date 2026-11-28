@@ -1,1 +1,6 @@
-"[/home/h4ze404/.local/share/Trash]\nDays=7\nLimitReachedAction=0\nPercent=10\nUseSizeLimit=true\nUseTimeLimit=false\n"
+[/home/h4ze404/.local/share/Trash]
+Days=7
+LimitReachedAction=0
+Percent=10
+UseSizeLimit=true
+UseTimeLimit=false
