@@ -48,3 +48,4 @@ configs/home/.local/state/noctalia/settings.toml
 configs/home/.profile
 configs/home/.xsettingsd
 system/hosts
+system/scx_loader.toml
