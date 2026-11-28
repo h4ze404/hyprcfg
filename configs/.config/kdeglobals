@@ -1,1 +1,8 @@
-"[General]\nColorScheme=BreezeDark\nTerminalApplication=kitty\nTerminalService=kitty.desktop\n\n[PreviewSettings]\nEnableRemoteFolderThumbnail=false\nMaximumRemoteSize=0\n"
+[General]
+ColorScheme=BreezeDark
+TerminalApplication=kitty
+TerminalService=kitty.desktop
+
+[PreviewSettings]
+EnableRemoteFolderThumbnail=false
+MaximumRemoteSize=0
