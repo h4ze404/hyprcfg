@@ -1,1 +1,5 @@
-"equicord-installer-bin\ngoogle-chrome\nopencode-desktop-bin\nosu-lazer-bin\nyay-debug\n"
+equicord-installer-bin
+google-chrome
+opencode-desktop-bin
+osu-lazer-bin
+yay-debug
