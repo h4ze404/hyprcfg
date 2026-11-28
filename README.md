@@ -70,6 +70,8 @@ Noctalia сама скачает плагины из этих git-источни
 
 Установщик сам добавит в `/etc/pacman.conf` секцию `[cachyos]` с `Include = /etc/pacman.d/cachyos-mirrorlist`, скачает официальный mirrorlist, если его нет, импортирует ключ `CachyOS <admin@cachyos.org>` и выполнит `pacman -Sy`. Поэтому `linux-cachyos`, `linux-cachyos-headers`, `cachyos-keyring`, `cachyos-mirrorlist`, `scx-*` и GPU-драйверы ставятся именно из CachyOS.
 
+Отдельно до установки всех пакетов ставится `pahole` из CachyOS: `linux-cachyos-headers` требует `pahole>=1:1.32-2`, а в `extra` может лежать более старый `1:1.32-1`. Если поставить `pahole` из `extra`, транзакция упадёт с `unable to satisfy dependency 'pahole>=1:1.32-2' required by linux-cachyos-headers`. Принудительный выбор `cachyos/pahole` через `pacman --needed` обновит уже установленную старую версию и не понизит более новую.
+
 ### Видеокарта и ядро
 
 GPU определяется по `/sys/class/drm/card*/device/vendor` (с запасным вариантом через `lspci`):

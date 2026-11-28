@@ -37,6 +37,14 @@ if ! pacman-key --list-keys 2>/dev/null | grep -q 'CachyOS <admin@cachyos.org>';
 fi
 sudo pacman -Sy
 
+# linux-cachyos-headers требует pahole>=1:1.32-2, а в extra может лежать старый
+# 1:1.32-1. Ставим/обновляем pahole из CachyOS до основной транзакции пакетов.
+if pacman -Si cachyos/pahole >/dev/null 2>&1; then
+  sudo pacman -S --needed --noconfirm cachyos/pahole
+else
+  echo "В репозитории cachyos нет pahole — проверь зеркало, иначе linux-cachyos-headers не встанет" >&2
+fi
+
 read_pkgs() {
   grep -vE '^[[:space:]]*(#|$)' "$1" || true
 }
