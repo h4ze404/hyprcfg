@@ -150,11 +150,11 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 | `XF86AudioLowerVolume` | Громкость output `-5%` |
 | `XF86AudioMute` | Mute output |
 | `XF86AudioMicMute` | Mute микрофона |
-| `XF86MonBrightnessUp` / `Down` | Яркость `+5%` / `-5%` через `brightnessctl` |
-| `XF86AudioNext` / `Prev` | Следующий / предыдущий трек (`playerctl`) |
-| `XF86AudioPlay` / `Pause` | Play/pause (`playerctl`) |
+| `XF86MonBrightnessUp` / `Down` | Яркость `+5%` / `-5%` (резервный бинд; основное управление — Noctalia) |
+| `XF86AudioNext` / `Prev` | Следующий / предыдущий трек (резервный бинд; основное управление — Noctalia) |
+| `XF86AudioPlay` / `Pause` | Play/pause (резервный бинд; основное управление — Noctalia) |
 
-Для медиаклавиш нужны `playerctl` и `brightnessctl`; для скриншота — `slurp`, `grim`, `wl-copy` (их бинарники уже лежат в `~/.local/bin`), для Xresources — `xprop` из `xorg-xprop`. Без утилит соответствующая комбинация просто ничего не сделает.
+`brightnessctl`, `playerctl`, `hyprlauncher`, `hyprshutdown`, `curl`, `xdg-user-dirs`, `xorg-xprop`, а также пакеты `grim`, `slurp`, `wl-clipboard` **в списки не входят**: лаунчер, скриншоты, громкость, яркость и медиауправление обеспечивает Noctalia; `curl`/`xdg-user-dirs`/`xorg-xprop` приходят как зависимости. Привязки в `hyprland.lua` — резервные и сработают, только если нужные утилиты установлены вручную; бинарники `grim`/`slurp`/`wl-copy` уже лежат в `~/.local/bin`.
 
 ### Жесты
 
@@ -209,4 +209,4 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 - Пакеты `cachyos-*`, `linux-cachyos`, `scx-*` и подобные ставятся из репозитория CachyOS; установщик добавляет его автоматически.
 - В `b4/b4.json` токен MCP заменён на `[redacted]` — это безопасно для публичного репозитория. Токен можно получить/создать заново в web UI b4.
 - Не выложены кеши, cookies, базы данных, история команд, `~/.config/pulse/cookie`, `~/.config/opencode/service.json` и полный b4-бэкап `tar.gz`, так как он содержит секреты.
-- Два внешних бинарника из `~/.local/bin` — `browse` (интеграция OpenCode) и `choose-folder-dark` (тёмный GTK4-диалог для Ark) — в репозиторий не входят. Конфиги ссылаются на них, но установщик это не ломает: `ark-extract-thunar` при отсутствии `choose-folder-dark` падает на `zenity` (добавлен в списки пакетов), а `browse` нужен только если используется соответствующая интеграция.
+- Два внешних бинарника из `~/.local/bin` — `browse` (интеграция OpenCode) и `choose-folder-dark` (тёмный GTK4-диалог для Ark) — в репозиторий не входят. Конфиги ссылаются на них, но установщик это не ломает: `ark-extract-thunar` при отсутствии `choose-folder-dark` падает на `zenity` (приходит как зависимость), а `browse` нужен только если используется соответствующая интеграция.
