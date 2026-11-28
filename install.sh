@@ -115,6 +115,11 @@ GPU_PKGS=()
 case "$gpu" in
   nvidia)
     GPU_PKGS=(nvidia-open-dkms nvidia-utils lib32-nvidia-utils nvidia-settings linux-firmware-nvidia)
+    if [[ -n "${NVIDIA_SHADER_CACHE_SIZE:-}" ]]; then
+      mkdir -p "$HOME/.config/environment.d"
+      printf '__GL_SHADER_DISK_CACHE=1\n__GL_SHADER_DISK_CACHE_SIZE=%s\n' \
+        "$NVIDIA_SHADER_CACHE_SIZE" > "$HOME/.config/environment.d/99-nvidia-shader-cache.conf"
+    fi
     ;;
   amd)
     GPU_PKGS=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon linux-firmware-radeon)
@@ -129,6 +134,8 @@ if [[ $gpu == nvidia ]]; then
   say "NVIDIA: модули и modeset"
   set_mkinitcpio_modules "nvidia nvidia_modeset nvidia_uvm nvidia_drm"
   set_kernel_param nvidia_drm.modeset 1
+  echo "Кеш шейдеров: 8 GiB через ~/.config/environment.d/99-nvidia-shader-cache.conf"
+  echo "Другой размер: NVIDIA_SHADER_CACHE_SIZE=<байты> ./install.sh"
 elif [[ $gpu == amd ]]; then
   say "AMD: убираем nvidia-модули"
   set_mkinitcpio_modules ""
