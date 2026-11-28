@@ -1,0 +1,1 @@
+"[Unit]\nDescription=Ensure Discord OpenH264 codec is present\nAfter=network-online.target\n\n[Service]\nType=oneshot\nExecStart=/home/h4ze404/.local/bin/discord-openh264-fix\n"
