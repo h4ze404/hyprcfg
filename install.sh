@@ -251,6 +251,10 @@ fi
 echo "Источники фикса: https://github.com/h4ze404/discord_openh264_fix"
 
 say "Установка b4 ${B4_VERSION}"
+# Конфиг кладём заранее: в --quiet установщик молча берёт отсюда URL geoip/geosite
+# и качает базы из тех же источников, что прописаны в конфиге. Никаких вопросов.
+sudo mkdir -p /etc/b4
+sudo install -m 600 "$REPO_DIR/b4/b4.json" /etc/b4/b4.json
 curl -fsSL https://raw.githubusercontent.com/DanielLavrushin/b4/main/install.sh |
   sudo sh -s -- --quiet "$B4_VERSION"
 
@@ -258,7 +262,6 @@ say "Восстановление конфига b4"
 if command -v systemctl >/dev/null 2>&1; then
   sudo systemctl stop b4 2>/dev/null || true
 fi
-sudo mkdir -p /etc/b4
 sudo install -m 600 "$REPO_DIR/b4/b4.json" /etc/b4/b4.json
 if command -v systemctl >/dev/null 2>&1; then
   sudo systemctl enable --now b4
