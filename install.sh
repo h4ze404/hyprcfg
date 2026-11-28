@@ -128,11 +128,6 @@ GPU_PKGS=()
 case "$gpu" in
   nvidia)
     GPU_PKGS=(nvidia-open-dkms nvidia-utils lib32-nvidia-utils nvidia-settings linux-firmware-nvidia)
-    if [[ -n "${NVIDIA_SHADER_CACHE_SIZE:-}" ]]; then
-      mkdir -p "$HOME/.config/environment.d"
-      printf '__GL_SHADER_DISK_CACHE=1\n__GL_SHADER_DISK_CACHE_SIZE=%s\n' \
-        "$NVIDIA_SHADER_CACHE_SIZE" > "$HOME/.config/environment.d/99-nvidia-shader-cache.conf"
-    fi
     ;;
   amd)
     GPU_PKGS=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon linux-firmware-radeon)
@@ -166,6 +161,20 @@ say "Копирование конфигов"
 mkdir -p "$HOME/.config" "$HOME/.local/bin"
 cp -a "$REPO_DIR/configs/.config/." "$HOME/.config/"
 cp -a "$REPO_DIR/configs/home/." "$HOME/"
+
+# Конфиги хранят путь original-пользователя — подменяем на текущий $HOME.
+while IFS= read -r -d '' cfg; do
+  sed -i "s|/home/h4ze404|$HOME|g" "$cfg"
+done < <(grep -IrlZ '/home/h4ze404' \
+  "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/state" \
+  "$HOME/.bashrc" "$HOME/.profile" 2>/dev/null || true)
+
+if [[ $gpu == nvidia && -n "${NVIDIA_SHADER_CACHE_SIZE:-}" ]]; then
+  mkdir -p "$HOME/.config/environment.d"
+  printf '__GL_SHADER_DISK_CACHE=1\n__GL_SHADER_DISK_CACHE_SIZE=%s\n' \
+    "$NVIDIA_SHADER_CACHE_SIZE" > "$HOME/.config/environment.d/99-nvidia-shader-cache.conf"
+fi
+
 # GitHub Web UI загружает файлы без executable-бита — выставляем его сами.
 chmod +x \
   "$HOME/.local/bin/hidden-desktop.py" \
