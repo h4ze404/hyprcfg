@@ -40,5 +40,8 @@ configs/home/.bash_logout
 configs/home/.bash_profile
 configs/home/.bashrc
 configs/home/.hidden
+configs/home/.local/bin/vault-volume-lock
+configs/home/.local/state/noctalia/settings.toml
 configs/home/.profile
 configs/home/.xsettingsd
+system/hosts
