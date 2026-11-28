@@ -1,0 +1,1 @@
+"[Desktop Entry]\nName=Easy Effects\nComment=Easy Effects Service\nExec=easyeffects --hide-window --service-mode\nIcon=com.github.wwmm.easyeffects\nStartupNotify=false\nTerminal=false\nType=Application\nX-GNOME-Autostart-Phase=Application\nX-KDE-autostart-phase=2\n"
