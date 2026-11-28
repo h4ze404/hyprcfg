@@ -1,1 +1,13 @@
-"[Unit]\nDescription=Keep all ALSA devices named Vault at 100% volume\nAfter=pipewire.service wireplumber.service\n\n[Service]\nType=simple\nExecStart=%h/.local/bin/vault-volume-lock\nRestart=always\nRestartSec=2\nTimeoutStopSec=5\n\n[Install]\nWantedBy=default.target\n"
+[Unit]
+Description=Keep all ALSA devices named Vault at 100% volume
+After=pipewire.service wireplumber.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/vault-volume-lock
+Restart=always
+RestartSec=2
+TimeoutStopSec=5
+
+[Install]
+WantedBy=default.target
