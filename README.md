@@ -94,6 +94,10 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 
 Включается `power-profiles-daemon.service` и выполняется `powerprofilesctl set performance`.
 
+### Ly и uwsm
+
+Пакеты `ly` и `uwsm` есть в `packages/official.txt`, а установщик дополнительно проверяет их наличие и при необходимости доустанавливает. Затем он включает `ly@tty2.service` — TUI-менеджер появляется на `tty2` автоматически при загрузке. Другой TTY можно задать переменной: `LY_TTY=tty3 ./install.sh`. В списке сессий Ly доступна `hyprland-uwsm` (а также обычная `hyprland`).
+
 ### Громкость Vault
 
 `vault-volume-lock.service` запускает `~/.local/bin/vault-volume-lock`: он реагирует на события `alsactl monitor` и раз в 3 секунды делает контрольную перепроверку, выставляя 100 % и снимая mute на всех громкостных контролах карт `Vault` (в системе их две — `Vault` и `Vault_1`). Разбор вывода `amixer` идёт без внешних `sed`, поэтому расход CPU минимальный. Интервал перепроверки меняется через `VAULT_LOCK_INTERVAL` в окружении сервиса. Установщик включает сервис для текущего пользователя. Если user-сессия systemd недоступна, сервис нужно включить вручную после входа.
@@ -187,6 +191,7 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 
 | Юнит | Что делает |
 | --- | --- |
+| `ly@tty2.service` | Показывает TUI-менеджер Ly на `tty2` сразу после загрузки |
 | `scx_loader.service` | Загружает `scx_bpfland` в режиме `Gaming` по умолчанию |
 | `power-profiles-daemon.service` | Держит профиль питания `performance` |
 | `b4.service` | Фоновая синхронизация b4, Web UI на `http://127.0.0.1:7000` |
