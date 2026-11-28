@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Распаковка через Ark с последующим открытием папки в Thunar.
+# Не используем штатное "открыть папку" Ark: оно дёргает KDE/dolphin.
+set -euo pipefail
+
+mode=${1:-}
+shift || true
+
+if (( $# == 0 )); then
+    exit 0
+fi
+
+archives=("$@")
+
+case "$mode" in
+    here)
+        dest=$(dirname -- "${archives[0]}")
+        ;;
+    ask)
+        # Свой GTK4-диалог с принудительной тёмной схемой (choose-folder-dark),
+        # минуем portal, который рисует белое окно. Если бинарника нет —
+        # обычный zenity с тем же результатом.
+        start="${archives[0]%/*}"
+        if command -v choose-folder-dark >/dev/null 2>&1; then
+            dest=$(choose-folder-dark "$start") || exit 0
+        else
+            dest=$(zenity --file-selection --directory --filename="$start/" --title="Папка для распаковки (Ark)") || exit 0
+        fi
+        [[ -n "$dest" ]] || exit 0
+        ;;
+    *)
+        exit 1
+        ;;
+esac
+
+ark -b -o "$dest" "${archives[@]}"
+
+# Открываем результат именно в Thunar, в фоне, чтобы не зависеть от KDE.
+nohup thunar "$dest" >/dev/null 2>&1 &
