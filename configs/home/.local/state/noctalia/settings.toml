@@ -1,9 +1,19 @@
 config_version = 20
 
 [bar.default]
+start = [ "launcher", "wallpaper", "workspaces", "cpu", "ram" ]
 
 [calendar]
 enabled = true
+
+[[control_center.shortcuts]]
+type = "wifi"
+
+[[control_center.shortcuts]]
+type = "nightlight"
+
+[[control_center.shortcuts]]
+type = "h4ze404/gamemode:toggle"
 
 [idle]
 behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
@@ -143,3 +153,7 @@ path = "/usr/share/noctalia/assets/noctalia-wallpaper.png"
 [weather]
 enabled = true
 refresh_minutes = 10
+
+[widget.cpu]
+capsule = false
+show_cpu_cores = true
