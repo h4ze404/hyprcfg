@@ -129,16 +129,16 @@ wallpaper_scheme = "m3-content"
     builtin_ids = [ "btop", "cava" ]
 
 [wallpaper.default]
-path = "/home/h4ze404/Изображения/wallhaven-rd6pom.png"
+path = "/usr/share/noctalia/assets/noctalia-wallpaper.png"
 
 [wallpaper.last]
-path = "/home/h4ze404/Изображения/wallhaven-rd6pom.png"
+path = "/usr/share/noctalia/assets/noctalia-wallpaper.png"
 
 [wallpaper.monitors.HDMI-A-1]
-path = "/home/h4ze404/Изображения/wallhaven-rd6pom.png"
+path = "/usr/share/noctalia/assets/noctalia-wallpaper.png"
 
 [wallpaper.monitors.HDMI-A-2]
-path = "/home/h4ze404/Изображения/wallhaven-rd6pom.png"
+path = "/usr/share/noctalia/assets/noctalia-wallpaper.png"
 
 [weather]
 enabled = true
