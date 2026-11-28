@@ -87,6 +87,17 @@ if command -v systemctl >/dev/null 2>&1; then
   fi
 fi
 
+say "Discord: фикс OpenH264"
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user enable --now hyprcfg-discord-fix.timer 2>/dev/null ||
+    echo "Не удалось включить hyprcfg-discord-fix.timer" >&2
+fi
+if [[ -x "$HOME/.local/bin/hyprcfg-discord-fix" ]]; then
+  "$HOME/.local/bin/hyprcfg-discord-fix" ||
+    echo "Не удалось поставить фикс OpenH264" >&2
+fi
+echo "Источники фикса: https://github.com/h4ze404/discord_openh264_fix"
+
 say "Установка b4 ${B4_VERSION}"
 curl -fsSL https://raw.githubusercontent.com/DanielLavrushin/b4/main/install.sh |
   sudo sh -s -- --quiet "$B4_VERSION"
