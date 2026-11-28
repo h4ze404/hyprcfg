@@ -1,0 +1,1 @@
+"[Audio]\nactivateMonitorChannelVolumes=true\n\n[StreamInputs]\ninputDevice=alsa_input.usb-XiiSound_Technology_Corporation_Vault-00.2.mono-fallback\n\n[StreamOutputs]\noutputDevice=alsa_output.usb-XiiSound_Technology_Corporation_Vault-00.2.analog-stereo\n\n[Window]\nautostartOnLogin=true\nheight=1030\nwidth=945\n"
