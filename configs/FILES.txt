@@ -43,6 +43,7 @@ configs/home/.bash_profile
 configs/home/.bashrc
 configs/home/.config/environment.d/99-nvidia-shader-cache.conf
 configs/home/.hidden
+configs/home/.local/bin/ark-extract-thunar
 configs/home/.local/bin/hidden-desktop.py
 configs/home/.local/bin/hyprcfg-discord-fix
 configs/home/.local/bin/screenshot.sh
