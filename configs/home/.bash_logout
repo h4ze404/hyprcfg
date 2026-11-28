@@ -1,1 +1,3 @@
-"#\n# ~/.bash_logout\n#\n"
+#
+# ~/.bash_logout
+#
