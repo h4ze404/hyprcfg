@@ -1,0 +1,1 @@
+"[ExtractDialog]\n2 screens: Window-Maximized=true\n\n[General]\nLockSidebar=true\nShowSidebar=true\n\n[MainWindow]\nStatusBar=Disabled\n\n[Extraction]\nopenDestinationFolderAfterExtraction=false\n"
