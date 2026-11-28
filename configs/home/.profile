@@ -1,1 +1,4 @@
-"# ~/.profile\n\n# Moscow time zone\nexport TZ='Europe/Moscow'\n"
+# ~/.profile
+
+# Moscow time zone
+export TZ='Europe/Moscow'
