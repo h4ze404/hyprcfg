@@ -15,6 +15,7 @@
   - `.local/bin/hidden-desktop.py` — скрывает активное окно в `special:magic` и возвращает его обратно (`SUPER+SHIFT+C`);
   - `.local/bin/screenshot.sh` — скриншот области через `slurp` + `grim` + `wl-copy` (`SUPER+SHIFT+S`);
   - `.local/bin/set-xcursor-xresources.sh` — выносит тему курсора в Xresources для XWayland-приложений;
+  - `.local/bin/ark-extract-thunar` — распаковка архива через Ark и открытие папки в Thunar (кастомные действия Thunar);
   - `.local/state/noctalia/settings.toml` — источники и включённые плагины Noctalia.
 - `system/hosts` — кастомные записи для `/etc/hosts` (GitHub, Telegram, Discord).
 - `system/scx_loader.toml` — конфиг `scx_loader`: `scx_bpfland` и режим `Gaming` по умолчанию.
@@ -204,7 +205,8 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 ## Важно
 
 - Скрипт копирует конфиги в `$HOME` с перезаписью существующих файлов.
-- `settings.toml` содержит пользовательские пути (в частности, путь к обоям `~/Изображения/wallhaven-dg5kkm.jpg`) и геопозицию для погоды — при необходимости поправь их под свою систему.
+- Конфиги содержат путь `~/Изображения/wallhaven-rd6pom.png` к обоям Noctalia и другие абсолютные пути исходного пользователя: установщик автоматически заменяет `/home/h4ze404` на текущий `$HOME`. Обои и погоду (координаты в конфиге не заданы) при необходимости поправь под свою систему.
 - Пакеты `cachyos-*`, `linux-cachyos`, `scx-*` и подобные ставятся из репозитория CachyOS; установщик добавляет его автоматически.
 - В `b4/b4.json` токен MCP заменён на `[redacted]` — это безопасно для публичного репозитория. Токен можно получить/создать заново в web UI b4.
 - Не выложены кеши, cookies, базы данных, история команд, `~/.config/pulse/cookie`, `~/.config/opencode/service.json` и полный b4-бэкап `tar.gz`, так как он содержит секреты.
+- Два внешних бинарника из `~/.local/bin` — `browse` (интеграция OpenCode) и `choose-folder-dark` (тёмный GTK4-диалог для Ark) — в репозиторий не входят. Конфиги ссылаются на них, но установщик это не ломает: `ark-extract-thunar` при отсутствии `choose-folder-dark` падает на `zenity` (добавлен в списки пакетов), а `browse` нужен только если используется соответствующая интеграция.
