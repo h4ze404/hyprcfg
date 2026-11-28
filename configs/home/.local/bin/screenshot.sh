@@ -2,7 +2,9 @@
 set -euo pipefail
 
 BIN="$HOME/.local/bin"
-DIR="$HOME/Pictures/Screenshots"
+PICTURES="$(xdg-user-dir PICTURES 2>/dev/null || true)"
+[[ -n "$PICTURES" && "$PICTURES" != "$HOME" ]] || PICTURES="$HOME/Изображения"
+DIR="$PICTURES/Screenshots"
 mkdir -p "$DIR"
 
 OUT="$DIR/shot_$(date '+%Y-%m-%d_%H-%M-%S').png"
