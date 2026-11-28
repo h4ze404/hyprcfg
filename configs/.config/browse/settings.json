@@ -1,1 +1,10 @@
-"{\n  \"entry\": \"/home/h4ze404/.local/bin/browse\",\n  \"version\": \"0.1.5\",\n  \"method\": \"binary\",\n  \"agents\": [],\n  \"opencodeConfigs\": [\n    \"/home/h4ze404/.config/opencode/opencode.json\"\n  ],\n  \"opencode\": \"/usr/sbin/opencode\"\n}\n"
+{
+  "entry": "/home/h4ze404/.local/bin/browse",
+  "version": "0.1.5",
+  "method": "binary",
+  "agents": [],
+  "opencodeConfigs": [
+    "/home/h4ze404/.config/opencode/opencode.json"
+  ],
+  "opencode": "/usr/sbin/opencode"
+}
