@@ -74,6 +74,16 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 
 В обоих известных случаях в конце выполняется `sudo mkinitcpio -P`.
 
+### Кеш шейдеров NVIDIA
+
+Лимит дискового кеша шейдеров поднят с более мелкого значения по умолчанию до **8 GiB** (`8589934592` байт). Переменные `__GL_SHADER_DISK_CACHE=1` и `__GL_SHADER_DISK_CACHE_SIZE=8589934592` прописаны в:
+
+- `configs/home/.config/environment.d/99-nvidia-shader-cache.conf` — для сессии/приложений;
+- `configs/home/.bashrc` и `configs/home/.profile` — для bash-логинов;
+- `configs/.config/fish/config.fish` — для fish.
+
+Драйвер использует стандартный путь `$XDG_CACHE_HOME/nvidia/GLCache/` (у тебя это `~/.cache/nvidia/`), поэтому существующий кеш не ломается. Другой размер можно задать при запуске: `NVIDIA_SHADER_CACHE_SIZE=16106127360 ./install.sh` (15 GiB). Уже запущенные приложения подхватят новое значение после перелогина/перезапуска сессии.
+
 ### scx_bpfland и Gamemode
 
 `system/scx_loader.toml` ставится в `/etc/scx_loader/config.toml`, включён `scx_loader.service`. По умолчанию запускается `scx_bpfland` в режиме `Gaming` (`-m all`); остальные режимы также прописаны. Переключение в Gaming идёт через `gamemoded.service`, который установщик включает для пользователя.
