@@ -41,7 +41,6 @@ noctalia
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
-pahole
 pipewire
 pipewire-alsa
 pipewire-jack
