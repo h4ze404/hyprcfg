@@ -1,0 +1,1 @@
+"equicord-installer-bin\ngoogle-chrome\nopencode-desktop-bin\nosu-lazer-bin\nyay-debug\n"
