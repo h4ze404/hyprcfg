@@ -1,1 +1,68 @@
-"#!/usr/bin/env bash\nset -euo pipefail\n\nREPO_DIR=\"$(cd -- \"$(dirname -- \"${BASH_SOURCE[0]}\")\" && pwd)\"\nB4_VERSION=\"${B4_VERSION:-v1.93.0}\"\n\nsay() {\n  printf '\\n==> %s\\n' \"$*\"\n}\n\nif [[ \"$(id -u)\" -eq 0 ]]; then\n  echo \"Запусти скрипт обычным пользователем, не root.\" >&2\n  exit 1\nfi\n\nsudo -v\n\nread_pkgs() {\n  grep -vE '^[[:space:]]*(#|$)' \"$1\" || true\n}\n\nsay \"Установка yay\"\nif ! command -v yay >/dev/null 2>&1; then\n  sudo pacman -S --needed --noconfirm base-devel git\n  yay_tmp=\"$(mktemp -d)\"\n  git clone --depth 1 https://aur.archlinux.org/yay.git \"$yay_tmp/yay\"\n  (\n    cd \"$yay_tmp/yay\"\n    makepkg -si --noconfirm\n  )\n  rm -rf \"$yay_tmp\"\nelse\n  echo \"yay уже установлен\"\nfi\n\nsay \"Установка пакетов\"\nmapfile -t OFFICIAL_PKGS < <(read_pkgs \"$REPO_DIR/packages/official.txt\")\nmapfile -t AUR_PKGS < <(read_pkgs \"$REPO_DIR/packages/aur.txt\")\nif (( ${#OFFICIAL_PKGS[@]} )); then\n  yay -S --needed --noconfirm \"${OFFICIAL_PKGS[@]}\"\nfi\nif (( ${#AUR_PKGS[@]} )); then\n  yay -S --needed --noconfirm \"${AUR_PKGS[@]}\"\nfi\n\nsay \"Копирование конфигов\"\nmkdir -p \"$HOME/.config\"\ncp -a \"$REPO_DIR/configs/.config/.\" \"$HOME/.config/\"\ncp -a \"$REPO_DIR/configs/home/.\" \"$HOME/\"\n\nsay \"Установка b4 ${B4_VERSION}\"\ncurl -fsSL https://raw.githubusercontent.com/DanielLavrushin/b4/main/install.sh |\n  sudo sh -s -- --quiet \"$B4_VERSION\"\n\nsay \"Восстановление конфига b4\"\nif command -v systemctl >/dev/null 2>&1; then\n  sudo systemctl stop b4 2>/dev/null || true\nfi\nsudo mkdir -p /etc/b4\nsudo install -m 600 \"$REPO_DIR/b4/b4.json\" /etc/b4/b4.json\nif command -v systemctl >/dev/null 2>&1; then\n  sudo systemctl enable --now b4\nelse\n  sudo /etc/init.d/b4 restart 2>/dev/null || true\nfi\n\nsay \"Готово\"\necho \"Web UI b4: http://127.0.0.1:7000\"\n"
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+B4_VERSION="${B4_VERSION:-v1.93.0}"
+
+say() {
+  printf '\n==> %s\n' "$*"
+}
+
+if [[ "$(id -u)" -eq 0 ]]; then
+  echo "Запусти скрипт обычным пользователем, не root." >&2
+  exit 1
+fi
+
+sudo -v
+
+read_pkgs() {
+  grep -vE '^[[:space:]]*(#|$)' "$1" || true
+}
+
+say "Установка yay"
+if ! command -v yay >/dev/null 2>&1; then
+  sudo pacman -S --needed --noconfirm base-devel git
+  yay_tmp="$(mktemp -d)"
+  git clone --depth 1 https://aur.archlinux.org/yay.git "$yay_tmp/yay"
+  (
+    cd "$yay_tmp/yay"
+    makepkg -si --noconfirm
+  )
+  rm -rf "$yay_tmp"
+else
+  echo "yay уже установлен"
+fi
+
+say "Установка пакетов"
+mapfile -t OFFICIAL_PKGS < <(read_pkgs "$REPO_DIR/packages/official.txt")
+mapfile -t AUR_PKGS < <(read_pkgs "$REPO_DIR/packages/aur.txt")
+if (( ${#OFFICIAL_PKGS[@]} )); then
+  yay -S --needed --noconfirm "${OFFICIAL_PKGS[@]}"
+fi
+if (( ${#AUR_PKGS[@]} )); then
+  yay -S --needed --noconfirm "${AUR_PKGS[@]}"
+fi
+
+say "Копирование конфигов"
+mkdir -p "$HOME/.config"
+cp -a "$REPO_DIR/configs/.config/." "$HOME/.config/"
+cp -a "$REPO_DIR/configs/home/." "$HOME/"
+
+say "Установка b4 ${B4_VERSION}"
+curl -fsSL https://raw.githubusercontent.com/DanielLavrushin/b4/main/install.sh |
+  sudo sh -s -- --quiet "$B4_VERSION"
+
+say "Восстановление конфига b4"
+if command -v systemctl >/dev/null 2>&1; then
+  sudo systemctl stop b4 2>/dev/null || true
+fi
+sudo mkdir -p /etc/b4
+sudo install -m 600 "$REPO_DIR/b4/b4.json" /etc/b4/b4.json
+if command -v systemctl >/dev/null 2>&1; then
+  sudo systemctl enable --now b4
+else
+  sudo /etc/init.d/b4 restart 2>/dev/null || true
+fi
+
+say "Готово"
+echo "Web UI b4: http://127.0.0.1:7000"
