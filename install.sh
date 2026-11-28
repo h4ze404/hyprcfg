@@ -17,6 +17,25 @@ fi
 
 sudo -v
 
+say "Репозиторий CachyOS"
+CACHY_MIRRORLIST="/etc/pacman.d/cachyos-mirrorlist"
+if ! grep -Eq '^[[:space:]]*\[cachyos\][[:space:]]*$' /etc/pacman.conf; then
+  {
+    printf '\n[cachyos]\n'
+    printf 'Include = %s\n' "$CACHY_MIRRORLIST"
+  } | sudo tee -a /etc/pacman.conf >/dev/null
+fi
+if [[ ! -s "$CACHY_MIRRORLIST" ]]; then
+  curl -fsSL https://raw.githubusercontent.com/CachyOS/CachyOS-PKGBUILDS/master/cachyos-mirrorlist/cachyos-mirrorlist |
+    sudo tee "$CACHY_MIRRORLIST" >/dev/null
+fi
+if ! pacman-key --list-keys 2>/dev/null | grep -q 'CachyOS <admin@cachyos.org>'; then
+  curl -fsSL https://raw.githubusercontent.com/CachyOS/CachyOS-PKGBUILDS/master/cachyos-keyring/cachyos.gpg |
+    sudo pacman-key --add - >/dev/null
+  sudo pacman-key --lsign-key 882DCFE48E2051D48E2562ABF3B607488DB35A47 >/dev/null
+fi
+sudo pacman -Sy
+
 read_pkgs() {
   grep -vE '^[[:space:]]*(#|$)' "$1" || true
 }
@@ -43,6 +62,84 @@ if (( ${#OFFICIAL_PKGS[@]} )); then
 fi
 if (( ${#AUR_PKGS[@]} )); then
   yay -S --needed --noconfirm "${AUR_PKGS[@]}"
+fi
+
+say "Определение видеокарты"
+gpu="unknown"
+for vendor_file in /sys/class/drm/card*/device/vendor; do
+  [[ -r "$vendor_file" ]] || continue
+  case "$(< "$vendor_file")" in
+    0x10de|10de) gpu="nvidia" ;;
+    0x1002|1002) [[ $gpu == unknown ]] && gpu="amd" ;;
+  esac
+done
+if [[ $gpu == unknown ]] && command -v lspci >/dev/null 2>&1; then
+  if lspci | grep -qi 'NVIDIA'; then
+    gpu="nvidia"
+  elif lspci | grep -qiE 'AMD|ATI|Radeon'; then
+    gpu="amd"
+  fi
+fi
+echo "Видеокарта: $gpu"
+
+set_mkinitcpio_modules() {
+  local conf=/etc/mkinitcpio.conf
+  if grep -q '^MODULES=' "$conf"; then
+    sudo sed -i -E "s|^MODULES=.*|MODULES=($1)|" "$conf"
+  else
+    printf '\nMODULES=(%s)\n' "$1" | sudo tee -a "$conf" >/dev/null
+  fi
+}
+
+set_kernel_param() {
+  local key="$1" value="${2-}" kv="" file=/etc/kernel/cmdline
+  if [[ ! -f "$file" ]]; then
+    echo "Нет $file — проверь конфигурацию загрузчика вручную." >&2
+    return 0
+  fi
+  [[ -n "$value" ]] && kv="$key=$value"
+  awk -v key="$key" -v kv="$kv" '
+    {
+      out = ""
+      for (i = 1; i <= NF; i++) {
+        if (index($i, key "=") == 1) continue
+        out = out (out ? " " : "") $i
+      }
+      if (kv != "") out = out (out ? " " : "") kv
+      print out
+    }
+  ' "$file" | sudo tee "$file" >/dev/null
+}
+
+GPU_PKGS=()
+case "$gpu" in
+  nvidia)
+    GPU_PKGS=(nvidia-open-dkms nvidia-utils lib32-nvidia-utils nvidia-settings linux-firmware-nvidia)
+    ;;
+  amd)
+    GPU_PKGS=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon linux-firmware-radeon)
+    ;;
+esac
+if (( ${#GPU_PKGS[@]} )); then
+  say "Драйвер для $gpu"
+  yay -S --needed --noconfirm "${GPU_PKGS[@]}"
+fi
+
+if [[ $gpu == nvidia ]]; then
+  say "NVIDIA: модули и modeset"
+  set_mkinitcpio_modules "nvidia nvidia_modeset nvidia_uvm nvidia_drm"
+  set_kernel_param nvidia_drm.modeset 1
+elif [[ $gpu == amd ]]; then
+  say "AMD: убираем nvidia-модули"
+  set_mkinitcpio_modules ""
+  set_kernel_param nvidia_drm.modeset ""
+else
+  echo "Не удалось определить GPU — MODULES и cmdline не трогаются." >&2
+fi
+
+if [[ $gpu == nvidia || $gpu == amd ]]; then
+  say "Пересборка initramfs"
+  sudo mkinitcpio -P
 fi
 
 say "Копирование конфигов"
@@ -75,6 +172,23 @@ say "Плагины Noctalia"
 echo "Источники и включённые плагины: ~/.local/state/noctalia/settings.toml"
 echo "Noctalia подтянет их git-источники при следующем запуске."
 
+say "Планировщик: scx_bpfland + игровой режим"
+sudo install -Dm644 "$REPO_DIR/system/scx_loader.toml" /etc/scx_loader/config.toml
+if command -v systemctl >/dev/null 2>&1; then
+  sudo systemctl enable --now scx_loader.service 2>/dev/null ||
+    echo "Не удалось включить scx_loader.service" >&2
+fi
+echo "Игровой режим переключается через gamemode."
+
+say "Режим питания: performance"
+if command -v systemctl >/dev/null 2>&1; then
+  sudo systemctl enable --now power-profiles-daemon.service 2>/dev/null || true
+fi
+if command -v powerprofilesctl >/dev/null 2>&1; then
+  powerprofilesctl set performance 2>/dev/null ||
+    echo "Не удалось выставить performance — проверь power-profiles-daemon" >&2
+fi
+
 say "Пользовательские сервисы"
 if command -v systemctl >/dev/null 2>&1; then
   if systemctl --user daemon-reload 2>/dev/null; then
@@ -82,6 +196,8 @@ if command -v systemctl >/dev/null 2>&1; then
       echo "Не удалось включить vault-volume-lock.service" >&2
     systemctl --user enable --now discord-openh264.timer 2>/dev/null ||
       echo "Не удалось включить discord-openh264.timer" >&2
+    systemctl --user enable --now gamemoded.service 2>/dev/null ||
+      echo "Не удалось включить gamemoded.service" >&2
   else
     echo "Нет user-сессии systemd — включи сервисы вручную после входа." >&2
   fi
