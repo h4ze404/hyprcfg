@@ -153,6 +153,13 @@ say "Копирование конфигов"
 mkdir -p "$HOME/.config" "$HOME/.local/bin"
 cp -a "$REPO_DIR/configs/.config/." "$HOME/.config/"
 cp -a "$REPO_DIR/configs/home/." "$HOME/"
+# GitHub Web UI загружает файлы без executable-бита — выставляем его сами.
+chmod +x \
+  "$HOME/.local/bin/hidden-desktop.py" \
+  "$HOME/.local/bin/hyprcfg-discord-fix" \
+  "$HOME/.local/bin/screenshot.sh" \
+  "$HOME/.local/bin/set-xcursor-xresources.sh" \
+  "$HOME/.local/bin/vault-volume-lock"
 
 say "Кастомные записи /etc/hosts"
 if [[ -f "$REPO_DIR/system/hosts" ]]; then
