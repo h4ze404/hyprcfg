@@ -1,0 +1,1 @@
+"#\n# ~/.bashrc\n#\n\n# If not running interactively, don't do anything\n[[ $- != *i* ]] && return\n\nalias ls='ls --color=auto'\nalias grep='grep --color=auto'\nPS1='[\\u@\\h \\W]\\$ '\n\n# browse\nexport PATH='/home/h4ze404/.local/bin':\"$PATH\"\n\n# Moscow time zone\nexport TZ='Europe/Moscow'\n"
