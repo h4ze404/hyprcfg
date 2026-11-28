@@ -1,0 +1,1 @@
+"{\n  \"mcp\": {\n    \"servers\": {\n      \"browse\": {\n        \"type\": \"local\",\n        \"command\": [\n          \"/home/h4ze404/.local/bin/browse\",\n          \"mcp\"\n        ],\n        \"cwd\": \"/home/h4ze404\",\n        \"pool\": true,\n        \"environment\": {\n          \"OPENCODE_BROWSER_RUNTIME\": \"auto-update\"\n        }\n      }\n    }\n  }\n}"
