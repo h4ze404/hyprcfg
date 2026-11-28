@@ -1,1 +1,13 @@
-"[Audio]\nactivateMonitorChannelVolumes=true\n\n[StreamInputs]\ninputDevice=alsa_input.usb-XiiSound_Technology_Corporation_Vault-00.2.mono-fallback\n\n[StreamOutputs]\noutputDevice=alsa_output.usb-XiiSound_Technology_Corporation_Vault-00.2.analog-stereo\n\n[Window]\nautostartOnLogin=true\nheight=1030\nwidth=945\n"
+[Audio]
+activateMonitorChannelVolumes=true
+
+[StreamInputs]
+inputDevice=alsa_input.usb-XiiSound_Technology_Corporation_Vault-00.2.mono-fallback
+
+[StreamOutputs]
+outputDevice=alsa_output.usb-XiiSound_Technology_Corporation_Vault-00.2.analog-stereo
+
+[Window]
+autostartOnLogin=true
+height=1030
+width=945
