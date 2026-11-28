@@ -10,6 +10,7 @@
 - `packages/all.txt` — общий список явно установленных пакетов, включая вариант с AMD.
 - `configs/.config/` — пользовательские конфиги из `~/.config`.
 - `configs/home/` — dotfiles и файлы из домашней директории, включая:
+  - `.hidden` — список папок, скрываемых в Thunar (Видео, Документы, Загрузки, Изображения, Музыка, Общедоступные, Проекты, Рабочий стол, Шаблоны, `Pictures`, `Desktop`);
   - `.local/bin/vault-volume-lock` — скрипт, который держит все ALSA-контролы карт с именем `Vault` на 100 % и включёнными;
   - `.local/bin/hyprcfg-discord-fix` — сторож, который ждёт появления Discord и ставит фикс OpenH264 в `~/.local`;
   - `.local/bin/hidden-desktop.py` — скрывает активное окно в `special:magic` и возвращает его обратно (`SUPER+SHIFT+C`);
