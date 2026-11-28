@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Держит все громкостные контролы ALSA-карт с именем Vault на 100 %.
+# Реагирует на события alsactl monitor + делает периодическую перепроверку.
+
+set -u
+
+INTERVAL="${VAULT_LOCK_INTERVAL:-1}"
+
+vault_cards() {
+    while read -r idx name _; do
+        case "$name" in
+            *Vault*) printf '%s\n' "$idx" ;;
+        esac
+    done < <(sed -nE 's/^[[:space:]]*([0-9]+)[[:space:]]+\[([^]]+)\].*/\1 \2/p' /proc/asound/cards)
+}
+
+set_ctl() {
+    local card="$1" ctl="$2"
+    amixer -c "$card" sset "$ctl" 100% unmute >/dev/null 2>&1
+}
+
+enforce() {
+    local card output line ctl hasvol bad pct
+    for card in $(vault_cards); do
+        output=$(amixer -c "$card" 2>/dev/null) || continue
+        ctl=""
+        hasvol=0
+        bad=0
+        while IFS= read -r line; do
+            if [[ "$line" == "Simple mixer control "* ]]; then
+                if (( hasvol && bad )); then
+                    set_ctl "$card" "$ctl"
+                fi
+                ctl=$(sed -nE "s/^Simple mixer control '([^']+)',([0-9]+).*/\1,\2/p" <<< "$line")
+                hasvol=0
+                bad=0
+            elif [[ "$line" == *Capabilities:* ]]; then
+                case "$line" in
+                    *volume*) hasvol=1 ;;
+                    *)        hasvol=0 ;;
+                esac
+            elif (( hasvol )) && [[ "$line" == *": Playback "* || "$line" == *": Capture "* ]]; then
+                pct=$(sed -nE 's/.*\[([0-9]+)%\].*/\1/p' <<< "$line")
+                [[ "$pct" == 100 ]] || bad=1
+                [[ "$line" == *"[off]"* ]] && bad=1
+            fi
+        done <<< "$output"
+        if (( hasvol && bad )); then
+            set_ctl "$card" "$ctl"
+        fi
+    done
+}
+
+fifo="${XDG_RUNTIME_DIR:-/tmp}/vault-volume-lock.fifo"
+monitor_pid=""
+
+cleanup() {
+    [[ -n "$monitor_pid" ]] && kill "$monitor_pid" 2>/dev/null
+    rm -f "$fifo"
+}
+trap cleanup EXIT
+trap 'cleanup; exit 0' INT TERM
+
+rm -f "$fifo"
+mkfifo "$fifo"
+exec 3<>"$fifo"
+
+while :; do
+    if ! kill -0 "$monitor_pid" 2>/dev/null; then
+        stdbuf -oL -eL alsactl monitor >&3 2>/dev/null &
+        monitor_pid=$!
+        enforce
+    fi
+    if IFS= read -r -t "$INTERVAL" _line <&3; then
+        enforce
+    else
+        enforce
+    fi
+done
