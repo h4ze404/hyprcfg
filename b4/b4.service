@@ -1,1 +1,15 @@
-"[Unit]\nDescription=B4 DPI Bypass Service\nAfter=network.target\n\n[Service]\nType=simple\nUser=root\nEnvironment=PATH=/opt/sbin:/opt/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\nExecStart=/usr/local/bin/b4 --config /etc/b4/b4.json\nRestart=on-failure\nRestartSec=5\nTimeoutStopSec=30\n\n[Install]\nWantedBy=multi-user.target\n"
+[Unit]
+Description=B4 DPI Bypass Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+Environment=PATH=/opt/sbin:/opt/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/usr/local/bin/b4 --config /etc/b4/b4.json
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
