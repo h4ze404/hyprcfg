@@ -12,6 +12,9 @@
 - `configs/home/` — dotfiles и файлы из домашней директории, включая:
   - `.local/bin/vault-volume-lock` — скрипт, который держит все ALSA-контролы карт с именем `Vault` на 100 % и включёнными;
   - `.local/bin/hyprcfg-discord-fix` — сторож, который ждёт появления Discord и ставит фикс OpenH264 в `~/.local`;
+  - `.local/bin/hidden-desktop.py` — скрывает активное окно в `special:magic` и возвращает его обратно (`SUPER+SHIFT+C`);
+  - `.local/bin/screenshot.sh` — скриншот области через `slurp` + `grim` + `wl-copy` (`SUPER+SHIFT+S`);
+  - `.local/bin/set-xcursor-xresources.sh` — выносит тему курсора в Xresources для XWayland-приложений;
   - `.local/state/noctalia/settings.toml` — источники и включённые плагины Noctalia.
 - `system/hosts` — кастомные записи для `/etc/hosts` (GitHub, Telegram, Discord).
 - `system/scx_loader.toml` — конфиг `scx_loader`: `scx_bpfland` и режим `Gaming` по умолчанию.
@@ -99,6 +102,100 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 ### Discord и OpenH264
 
 Установщик включает `hyprcfg-discord-fix.timer`: раз в 5 минут он проверяет, появился ли нативный Discord, и если да — скачивает `install.fish` из `https://github.com/h4ze404/discord_openh264_fix` и запускает его от обычного пользователя. Фикс кладёт helper и лаунчер-обёртку в `~/.local/bin`, правит `.desktop`, включает свой `discord-openh264.timer` и ставит сам кодек в кэш Discord. После успешной установки сторож сам отключает свой таймер; при обновлении Discord кодек обновляет уже таймер upstream-фикса. Если Discord ещё не установлен, сторож просто ждёт его появления.
+
+## Горячие клавиши
+
+Источник — `configs/.config/hypr/hyprland.lua`. Основной модификатор `SUPER` — клавиша Windows. Раскладки `us,ru` переключаются `Alt+Shift` (`grp:alt_shift_toggle`).
+
+### Окна и рабочие столы
+
+| Комбинация | Действие |
+| --- | --- |
+| `SUPER + Q` | Закрыть окно |
+| `SUPER + M` | Выйти из Hyprland (`hyprshutdown`, иначе `exit`) |
+| `SUPER + T` | Терминал `kitty` |
+| `SUPER + E` | Файловый менеджер `thunar` |
+| `SUPER + B` | Браузер `google-chrome-stable` |
+| `SUPER + A` / `SUPER + W` | Переключить плавающее окно (обе комбинации делают одно и то же) |
+| `SUPER + D` | Развернуть окно на весь экран / вернуть (maximized) |
+| `SUPER + F` | Полноэкранный режим / вернуть |
+| `SUPER + P` | Pseudo-window (призрачное окно) |
+| `SUPER + J` | `togglesplit` (только dwindle) |
+| `SUPER + ←` / `→` / `↑` / `↓` | Переместить фокус по направлению |
+| `SUPER + 1…9,0` | Перейти на рабочий стол `1…10` (`0` = десятый) |
+| `SUPER + SHIFT + 1…9,0` | Переместить активное окно на рабочий стол `1…10` |
+| `SUPER + mouse_down` / `mouse_up` | Следующий / предыдущий существующий рабочий стол |
+| `SUPER + ЛКМ` + тянуть | Переместить окно |
+| `SUPER + ПКМ` + тянуть | Изменить размер окна |
+| `SUPER + C` | Scratchpad: выглянуть в специальный workspace `magic` |
+| `SUPER + SHIFT + C` | `~/.local/bin/hidden-desktop.py` (спрятать/вернуть окно) |
+| `SUPER + SHIFT + S` | Скриншот области: сохранить в `~/Изображения/Screenshots` и скопировать в буфер |
+| `SUPER + R` | `hyprlauncher` (меню приложений) |
+| `SUPER + Space` | Noctalia: открыть/закрыть лаунчер |
+| `SUPER + X` | Noctalia: панель `Control Center → System` (CPU/RAM и т.д.) |
+| `SUPER + V` | Noctalia: история буфера обмена |
+| `SUPER + Escape` | `kitty -e btop` (диспетчер задач) |
+
+### Мультимедиа и яркость
+
+Все привязки мультимедиа работают и на заблокированном экране; громкость и яркость ещё и повторяются при удержании.
+
+| Клавиша | Действие |
+| --- | --- |
+| `XF86AudioRaiseVolume` | Громкость output `+5%` с ограничением `1` (`wpctl set-volume -l 1`) |
+| `XF86AudioLowerVolume` | Громкость output `-5%` |
+| `XF86AudioMute` | Mute output |
+| `XF86AudioMicMute` | Mute микрофона |
+| `XF86MonBrightnessUp` / `Down` | Яркость `+5%` / `-5%` через `brightnessctl` |
+| `XF86AudioNext` / `Prev` | Следующий / предыдущий трек (`playerctl`) |
+| `XF86AudioPlay` / `Pause` | Play/pause (`playerctl`) |
+
+Для медиаклавиш нужны `playerctl` и `brightnessctl`; для скриншота — `slurp`, `grim`, `wl-copy` (их бинарники уже лежат в `~/.local/bin`), для Xresources — `xprop` из `xorg-xprop`. Без утилит соответствующая комбинация просто ничего не сделает.
+
+### Жесты
+
+- Горизонтальный swipe тремя пальцами — переключение рабочих столов.
+- Для device `epic-mouse-v1` задана чувствительность `-0.5`; остальной указатель работает без ускорения (`accel_profile = flat`, `sensitivity = 0`).
+
+## Автозапуск
+
+### При старте Hyprland
+
+Событие `hyprland.start` в `hyprland.lua` запускает по порядку:
+
+1. `xsettingsd -c ~/.xsettingsd` — только если процесс ещё не запущен;
+2. `~/.local/bin/set-xcursor-xresources.sh` — курсор и Xresources;
+3. `noctalia` — панель/лаунчер/Control Center;
+4. `easyeffects` — эквалайзер и эффекты звука;
+5. `discord`;
+6. `steam`;
+7. `Telegram`.
+
+### XDG autostart
+
+- `~/.config/autostart/com.github.wwmm.easyeffects.desktop` → `easyeffects --hide-window --service-mode` (сервис Easy Effects без окна).
+
+### systemd user (включает установщик)
+
+| Юнит | Когда стартует | Что делает |
+| --- | --- | --- |
+| `vault-volume-lock.service` | Всегда, `Restart=always` | Держит ALSA-контролы карт `Vault` на 100 % без mute |
+| `discord-openh264.timer` | Через 2 мин после загрузки и каждые 6 ч | Проверяет/ставит кодек OpenH264 через `discord-openh264-fix` |
+| `hyprcfg-discord-fix.timer` | Через 1 мин после загрузки и каждые 5 мин | Ждёт появления Discord, запускает установщик фикса из GitHub; после успешной установки сам отключается |
+| `gamemoded.service` | При входе пользователя | Демон Gamemode (переключение `scx_loader` в Gaming и плитка Noctalia) |
+
+### systemd system (включает установщик)
+
+| Юнит | Что делает |
+| --- | --- |
+| `scx_loader.service` | Загружает `scx_bpfland` в режиме `Gaming` по умолчанию |
+| `power-profiles-daemon.service` | Держит профиль питания `performance` |
+| `b4.service` | Фоновая синхронизация b4, Web UI на `http://127.0.0.1:7000` |
+
+### Оболочка
+
+- fish при интерактивном запуске в tty показывает `fastfetch` (переменная `FASTFETCH_SHOWN` защищает от повтора во вложенных оболочках).
+- В `~/.bashrc`, `~/.profile` и `~/.config/environment.d/99-nvidia-shader-cache.conf` заданы `TZ=Europe/Moscow` и лимит кеша шейдеров NVIDIA 8 GiB.
 
 ## Важно
 
