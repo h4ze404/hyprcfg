@@ -61,6 +61,8 @@ B4_VERSION=v1.93.0 ./install.sh
 - `h4ze404/gamemode` — плитка Gamemode в Control Center, переключает `general.allow_tearing` в Hyprland (источник `https://github.com/h4ze404/tearing_noctalia.git`);
 - официальный и community-источники Noctalia.
 
+Также в конфиге зафиксированы виджеты верхней панели (`launcher`, `wallpaper`, `workspaces`, `cpu`, `ram`; CPU показывает ядра), быстрые действия Control Center (`wifi`, `nightlight`, `h4ze404/gamemode:toggle`) и стандартные обои Noctalia.
+
 Noctalia сама скачает плагины из этих git-источников при первом запуске после установки.
 
 ### Репозиторий CachyOS
