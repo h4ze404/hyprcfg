@@ -1,1 +1,7 @@
-"[Confirmations]\nConfirmDelete=true\nConfirmEmptyTrash=true\nConfirmTrash=false\n\n[Executable scripts]\nbehaviourOnLaunch=alwaysAsk\n"
+[Confirmations]
+ConfirmDelete=true
+ConfirmEmptyTrash=true
+ConfirmTrash=false
+
+[Executable scripts]
+behaviourOnLaunch=alwaysAsk
