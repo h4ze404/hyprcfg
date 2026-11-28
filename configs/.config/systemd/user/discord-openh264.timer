@@ -1,1 +1,9 @@
-"[Unit]\nDescription=Periodic check for Discord OpenH264 codec\n\n[Timer]\nOnBootSec=2min\nOnUnitActiveSec=6h\n\n[Install]\nWantedBy=timers.target\n"
+[Unit]
+Description=Periodic check for Discord OpenH264 codec
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=6h
+
+[Install]
+WantedBy=timers.target
