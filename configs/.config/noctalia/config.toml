@@ -1,1 +1,26 @@
-"# Win+X открывает Control Center на вкладке System — убираем оттуда погоду\n[control_center]\nhidden_tabs = [\"weather\"]\n\n# Home: стандартные переключатели + Gamemode (максимум 6 плиток)\n[[control_center.shortcuts]]\ntype = \"wifi\"\n\n[[control_center.shortcuts]]\ntype = \"bluetooth\"\n\n[[control_center.shortcuts]]\ntype = \"caffeine\"\n\n[[control_center.shortcuts]]\ntype = \"nightlight\"\n\n[[control_center.shortcuts]]\ntype = \"notification\"\n\n[[control_center.shortcuts]]\ntype = \"h4ze404/gamemode:toggle\"\n\n# И отключаем сам weather-сервис, чтобы погода не появлялась ни в Home, ни в сайдбаре\n[weather]\nenabled = false\n"
+# Win+X открывает Control Center на вкладке System — убираем оттуда погоду
+[control_center]
+hidden_tabs = ["weather"]
+
+# Home: стандартные переключатели + Gamemode (максимум 6 плиток)
+[[control_center.shortcuts]]
+type = "wifi"
+
+[[control_center.shortcuts]]
+type = "bluetooth"
+
+[[control_center.shortcuts]]
+type = "caffeine"
+
+[[control_center.shortcuts]]
+type = "nightlight"
+
+[[control_center.shortcuts]]
+type = "notification"
+
+[[control_center.shortcuts]]
+type = "h4ze404/gamemode:toggle"
+
+# И отключаем сам weather-сервис, чтобы погода не появлялась ни в Home, ни в сайдбаре
+[weather]
+enabled = false
