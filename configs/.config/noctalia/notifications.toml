@@ -1,0 +1,1 @@
+"[notification]\nfilter_order = [\"no_screenshot_saved\"]\n\n[notification.filter.no_screenshot_saved]\nenabled = true\nmatch = \"Noctalia\"\nmatch_content = \"Screenshot saved\"\nshow_toast = false\nsave_history = false\nplay_sound = false\n"
