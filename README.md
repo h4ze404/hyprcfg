@@ -163,7 +163,7 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 | `SUPER + ЛКМ` + тянуть | Переместить окно |
 | `SUPER + ПКМ` + тянуть | Изменить размер окна |
 | `SUPER + C` | Scratchpad: выглянуть в специальный workspace `magic` |
-| `SUPER + SHIFT + C` | `~/.local/bin/hidden-desktop.py` (спрятать/вернуть окно) |
+| `SUPER + SHIFT + C` | `~/.local/bin/hidden-desktop.py` (спрятать/вернуть окно под курсором) |
 | `SUPER + SHIFT + S` | Скриншот области: сохранить в `~/Изображения/Screenshots` и скопировать в буфер |
 | `SUPER + R` | `hyprlauncher` (меню приложений) |
 | `SUPER + Space` | Noctalia: открыть/закрыть лаунчер |
