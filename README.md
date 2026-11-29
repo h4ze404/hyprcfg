@@ -33,6 +33,8 @@ bash install.sh
 
 Запуск через `bash install.sh` работает независимо от исполняемого бита файла (GitHub Web UI загружает его как `100644`). Сам установщик после копирования выставляет `+x` на все helper-скрипты в `~/.local/bin`. Скрипт запускается от обычного пользователя: `sudo` спросится при необходимости.
 
+Установщик пишет полный лог в `~/hyprcfg-install.log` (путь можно переопределить через `HYPRCFG_LOG`). Конфиги копируются в самом начале, поэтому dotfiles и настройки Hyprland останутся на месте, даже если какой-то пакет или драйвер не встанет. Ошибки отдельных шагов не обрывают установку: в конце печатается список того, что не получилось, и скрипт завершается с кодом 1.
+
 Версию b4 можно переопределить:
 
 ```sh
@@ -76,11 +78,13 @@ Noctalia сама скачает плагины из этих git-источни
 
 GPU определяется по `/sys/class/drm/card*/device/vendor` (с запасным вариантом через `lspci`):
 
-- **NVIDIA** (`0x10de`) — ставится `nvidia-open-dkms`, `nvidia-utils`, `lib32-nvidia-utils`, `nvidia-settings`, `linux-firmware-nvidia`. В `/etc/mkinitcpio.conf` выставляется `MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)`, в `/etc/kernel/cmdline` добавляется `nvidia_drm.modeset=1`. DKMS-вариант выбран намеренно: он собирает модули и для `linux-cachyos`, и для установленных `linux-zen`.
+- **NVIDIA** (`0x10de`) — ставится `nvidia-open-dkms`, `nvidia-utils`, `lib32-nvidia-utils`, `nvidia-settings`, `linux-firmware-nvidia`. В `/etc/mkinitcpio.conf` выставляется `MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)`, в `/etc/kernel/cmdline` добавляется `nvidia_drm.modeset=1`. DKMS-вариант выбран намеренно: он собирает модули и для `linux-cachyos`, и для установленных `linux-zen` и `linux`. Для этого в списке пакетов есть `linux-headers`, `linux-zen-headers` и `linux-cachyos-headers`: без заголовков ядра DKMS не соберёт модуль, а `mkinitcpio -P` упадёт на пресете этого ядра.
 - **AMD** (`0x1002`) — ставится `mesa`, `lib32-mesa`, `vulkan-radeon`, `lib32-vulkan-radeon`, `linux-firmware-radeon` (RADV входит в `vulkan-radeon`). Модули NVIDIA из `MODULES` и параметр `nvidia_drm.modeset` удаляются.
 - Если GPU не определился — пакеты драйвера и `MODULES`/`cmdline` не трогаются.
 
-В обоих известных случаях в конце выполняется `sudo mkinitcpio -P`.
+После установки NVIDIA-пакетов установщик отдельно запускает `sudo dkms autoinstall` и печатает `dkms status`, чтобы было видно, для каких ядер модуль собрался. Затем в обоих известных случаях выполняется `sudo mkinitcpio -P`; ошибка этого шага попадает в итоговый список, но не мешает конфигам и остальным настройкам.
+
+В конце установщик пытается обновить загрузчик: `grub-mkconfig` для GRUB, `bootctl update` для systemd-boot. Для Limine автоматически ничего не делает — установщик предупреждает, что пункт `linux-cachyos` нужно добавить в `/boot/limine.conf` вручную. Если загрузчик не распознан, тоже будет предупреждение.
 
 ### Кеш шейдеров NVIDIA
 
