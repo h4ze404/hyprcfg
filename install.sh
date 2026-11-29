@@ -32,6 +32,10 @@ if [[ "$(id -u)" -eq 0 ]]; then
   echo "Запусти скрипт обычным пользователем, не root." >&2
   exit 1
 fi
+if ! command -v sudo >/dev/null 2>&1; then
+  echo "Не найден sudo. Сначала установи его от root: pacman -S --needed sudo" >&2
+  exit 1
+fi
 
 LOG_FILE="${HYPRCFG_LOG:-$HOME/hyprcfg-install.log}"
 if command -v tee >/dev/null 2>&1; then
@@ -40,6 +44,14 @@ fi
 echo "Лог установки: $LOG_FILE"
 
 sudo -v
+
+if ! command -v curl >/dev/null 2>&1; then
+  echo "Не найден curl — ставлю его до работы с репозиториями."
+  if ! sudo pacman -S --needed --noconfirm curl; then
+    echo "Не удалось установить curl — дальнейшая установка невозможна." >&2
+    exit 1
+  fi
+fi
 
 # Конфиги копируем в самом начале: даже если пакеты или драйверы упадут,
 # dotfiles и настройки Hyprland уже будут на месте.
@@ -58,6 +70,7 @@ install_configs() {
 
   # GitHub Web UI загружает файлы без executable-бита — выставляем его сами.
   chmod +x \
+    "$HOME/.local/bin/ark-extract-thunar" \
     "$HOME/.local/bin/hidden-desktop.py" \
     "$HOME/.local/bin/hyprcfg-discord-fix" \
     "$HOME/.local/bin/screenshot.sh" \
@@ -253,23 +266,72 @@ remove_mkinitcpio_modules() {
 }
 
 set_kernel_param() {
-  local key="$1" value="${2-}" kv="" file=/etc/kernel/cmdline
-  if [[ ! -f "$file" ]]; then
-    warn "Нет $file — проверь конфигурацию загрузчика вручную."
-    return 0
-  fi
+  local key="$1" value="${2-}" kv="" handled=0 tmp
   [[ -n "$value" ]] && kv="$key=$value"
-  awk -v key="$key" -v kv="$kv" '
-    {
-      out = ""
-      for (i = 1; i <= NF; i++) {
-        if (index($i, key "=") == 1) continue
-        out = out (out ? " " : "") $i
+
+  # systemd-boot / UKI. Пишем во временный файл: через tee тот же файл обрезается раньше чтения —
+  # tee обрезает его раньше, чем awk успевает прочитать.
+  if [[ -f /etc/kernel/cmdline ]]; then
+    tmp="$(mktemp)"
+    if awk -v key="$key" -v kv="$kv" '
+      {
+        out = ""
+        for (i = 1; i <= NF; i++) {
+          if (index($i, key "=") == 1) continue
+          out = out (out ? " " : "") $i
+        }
+        if (kv != "") out = out (out ? " " : "") kv
+        print out
       }
-      if (kv != "") out = out (out ? " " : "") kv
-      print out
-    }
-  ' "$file" | sudo tee "$file" >/dev/null
+    ' /etc/kernel/cmdline > "$tmp" && sudo install -m 644 "$tmp" /etc/kernel/cmdline; then
+      handled=1
+    else
+      fail "Не удалось обновить /etc/kernel/cmdline"
+    fi
+    rm -f "$tmp"
+  fi
+
+  # GRUB: убрать старый параметр и добавить новый в GRUB_CMDLINE_LINUX_DEFAULT.
+  if [[ -f /etc/default/grub ]]; then
+    tmp="$(mktemp)"
+    if awk -v key="$key" -v kv="$kv" '
+      function clean(s,   a, n, i, out) {
+        n = split(s, a, " ")
+        out = ""
+        for (i = 1; i <= n; i++) {
+          if (index(a[i], key "=") == 1) continue
+          out = out (out ? " " : "") a[i]
+        }
+        return out
+      }
+      /^GRUB_CMDLINE_LINUX_DEFAULT=/ {
+        line = $0
+        sub(/^[^=]*="/, "", line)
+        sub(/"$/, "", line)
+        line = clean(line)
+        if (kv != "") line = line (line ? " " : "") kv
+        print "GRUB_CMDLINE_LINUX_DEFAULT=\"" line "\""
+        next
+      }
+      /^GRUB_CMDLINE_LINUX=/ {
+        line = $0
+        sub(/^[^=]*="/, "", line)
+        sub(/"$/, "", line)
+        print "GRUB_CMDLINE_LINUX=\"" clean(line) "\""
+        next
+      }
+      { print }
+    ' /etc/default/grub > "$tmp" && sudo install -m 644 "$tmp" /etc/default/grub; then
+      handled=1
+    else
+      fail "Не удалось обновить /etc/default/grub"
+    fi
+    rm -f "$tmp"
+  fi
+
+  if (( ! handled )); then
+    warn "Нет /etc/kernel/cmdline и /etc/default/grub — проверь параметры ядра вручную."
+  fi
 }
 
 GPU_PKGS=()
