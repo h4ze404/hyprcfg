@@ -189,13 +189,47 @@ if [[ $gpu == unknown ]] && command -v lspci >/dev/null 2>&1; then
 fi
 echo "Видеокарта: $gpu"
 
-set_mkinitcpio_modules() {
+read_mkinitcpio_modules() {
+  local conf=/etc/mkinitcpio.conf line
+  line="$(grep -m1 '^MODULES=' "$conf" 2>/dev/null || true)"
+  line="${line#MODULES=(}"
+  line="${line%)}"
+  printf '%s' "$line"
+}
+
+write_mkinitcpio_modules() {
   local conf=/etc/mkinitcpio.conf
   if grep -q '^MODULES=' "$conf"; then
     sudo sed -i -E "s|^MODULES=.*|MODULES=($1)|" "$conf"
   else
     printf '\nMODULES=(%s)\n' "$1" | sudo tee -a "$conf" >/dev/null
   fi
+}
+
+# Добавляет модули, не затирая уже прописанные (encrypt, lvm2, свои модули и т.п.).
+add_mkinitcpio_modules() {
+  local current new mod
+  current="$(read_mkinitcpio_modules)"
+  new="$current"
+  for mod in $1; do
+    [[ " $new " == *" $mod "* ]] || new="${new:+$new }$mod"
+  done
+  write_mkinitcpio_modules "$new"
+}
+
+# Убирает только перечисленные модули, остальные оставляет на месте.
+remove_mkinitcpio_modules() {
+  local current new mod rm keep
+  current="$(read_mkinitcpio_modules)"
+  new=""
+  for mod in $current; do
+    keep=1
+    for rm in $1; do
+      [[ $mod == "$rm" ]] && keep=0
+    done
+    ((keep)) && new="${new:+$new }$mod"
+  done
+  write_mkinitcpio_modules "$new"
 }
 
 set_kernel_param() {
@@ -234,7 +268,7 @@ fi
 
 if [[ $gpu == nvidia ]]; then
   say "NVIDIA: модули и modeset"
-  try set_mkinitcpio_modules "nvidia nvidia_modeset nvidia_uvm nvidia_drm"
+  try add_mkinitcpio_modules "nvidia nvidia_modeset nvidia_uvm nvidia_drm"
   try set_kernel_param nvidia_drm.modeset 1
   echo "Кеш шейдеров: 8 GiB через ~/.config/environment.d/99-nvidia-shader-cache.conf"
   echo "Другой размер: NVIDIA_SHADER_CACHE_SIZE=<байты> ./install.sh"
@@ -252,7 +286,7 @@ if [[ $gpu == nvidia ]]; then
   fi
 elif [[ $gpu == amd ]]; then
   say "AMD: убираем nvidia-модули"
-  try set_mkinitcpio_modules ""
+  try remove_mkinitcpio_modules "nvidia nvidia_modeset nvidia_uvm nvidia_drm"
   try set_kernel_param nvidia_drm.modeset ""
 else
   warn "Не удалось определить GPU — MODULES и cmdline не трогаются."
