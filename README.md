@@ -43,6 +43,27 @@ B4_VERSION=v1.93.0 ./install.sh
 
 Установщик b4 запускается с `--quiet`: мастер (**GeoIP/GeoSite**, источники вроде RUNET Freedom и прочие вопросы) не показывается. Перед установкой в `/etc/b4/b4.json` кладётся сохранённый конфиг, поэтому базы качаются из прописанных в нём источников; после установки конфиг настаивается заново. web UI b4 доступен на `http://127.0.0.1:7000`.
 
+### Если установка прервалась
+
+Конфиги копируются до установки пакетов, поэтому Hyprland и dotfiles должны появиться даже при ошибке. Полный лог лежит в `~/hyprcfg-install.log`. После исправления причины просто запусти `bash install.sh` ещё раз — установщик идемпотентен и дошьёт недостающее.
+
+Если не грузится новое ядро, собери диагностику и пришли её:
+
+```sh
+{
+  echo '== packages =='
+  pacman -Q linux linux-cachyos linux-cachyos-headers linux-zen linux-zen-headers linux-headers nvidia-open-dkms nvidia-utils dkms pahole 2>&1
+  echo '== dkms =='; dkms status 2>&1
+  echo '== boot =='; bootctl status 2>&1 | head -30; ls -l /boot 2>&1; ls -l /boot/loader/entries 2>&1
+  echo '== presets =='; ls /etc/mkinitcpio.d 2>&1
+  echo '== cmdline =='; cat /etc/kernel/cmdline 2>&1
+  echo '== gpu =='; lspci -nn | grep -Ei 'vga|3d|display'
+  echo '== pacman log =='; tail -80 /var/log/pacman.log
+} > ~/hyprcfg-diag.txt 2>&1
+```
+
+Для GRUB установщик сам вызывает `grub-mkconfig`. Для systemd-boot проверь `/boot/loader/entries`: пункт для `linux-cachyos` может понадобиться создать вручную. Для Limine добавь `linux-cachyos` в `/boot/limine.conf` вручную.
+
 ## Что делает установщик дополнительно
 
 ### `/etc/hosts`
