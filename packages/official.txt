@@ -4,10 +4,12 @@ arj
 ark
 base
 base-devel
+bibata-cursor-theme
 btop
 btrfs-progs
 cachyos-keyring
 cachyos-mirrorlist
+curl
 discord
 easyeffects
 efibootmgr
@@ -15,8 +17,10 @@ fastfetch
 fish
 gamemode
 gnome-disk-utility
+grim
 gst-plugin-pipewire
 hyprland
+hyprlauncher
 hyprpolkitagent
 intel-ucode
 jq
@@ -51,6 +55,7 @@ python-gobject
 reflector
 scx-scheds
 scx-tools
+slurp
 steam
 sudo
 telegram-desktop
@@ -61,6 +66,7 @@ unarchiver
 unrar
 uwsm
 wireplumber
+wl-clipboard
 wpa_supplicant
 xdg-desktop-portal-hyprland
 yay
