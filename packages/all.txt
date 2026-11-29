@@ -35,6 +35,7 @@ linux-cachyos-headers
 linux-firmware
 linux-firmware-nvidia
 linux-firmware-radeon
+linux-headers
 linux-zen
 linux-zen-headers
 lrzip
