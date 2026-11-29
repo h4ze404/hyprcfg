@@ -120,6 +120,14 @@ else
   echo "yay уже установлен"
 fi
 
+KERNEL_PKGS=(
+  linux linux-headers
+  linux-lts linux-lts-headers
+  linux-zen linux-zen-headers
+  linux-hardened linux-hardened-headers
+  linux-cachyos linux-cachyos-headers
+)
+
 say "Ядро и заголовки"
 # Ставим отдельно от остальных пакетов: если ядро не встанет, остальное всё равно установится.
 try sudo pacman -S --needed --noconfirm \
@@ -128,9 +136,18 @@ try sudo pacman -S --needed --noconfirm \
 say "Установка пакетов"
 mapfile -t OFFICIAL_PKGS < <(read_pkgs "$REPO_DIR/packages/official.txt")
 mapfile -t AUR_PKGS < <(read_pkgs "$REPO_DIR/packages/aur.txt")
-if (( ${#OFFICIAL_PKGS[@]} )); then
+REST_PKGS=()
+for pkg in "${OFFICIAL_PKGS[@]}"; do
+  skip=0
+  for kernel_pkg in "${KERNEL_PKGS[@]}"; do
+    [[ $pkg == "$kernel_pkg" ]] && skip=1 && break
+  done
+  ((skip)) || REST_PKGS+=("$pkg")
+done
+if (( ${#REST_PKGS[@]} )); then
   # Официальные пакеты ставим напрямую pacman: меньше слоёв, чем yay.
-  try sudo pacman -S --needed --noconfirm "${OFFICIAL_PKGS[@]}"
+  # Ядро и headers уже стоят отдельной транзакцией и сюда не попадают.
+  try sudo pacman -S --needed --noconfirm "${REST_PKGS[@]}"
 fi
 if (( ${#AUR_PKGS[@]} )); then
   if command -v yay >/dev/null 2>&1; then
@@ -255,7 +272,7 @@ set_kernel_param() {
 GPU_PKGS=()
 case "$gpu" in
   nvidia)
-    GPU_PKGS=(nvidia-open-dkms nvidia-utils lib32-nvidia-utils nvidia-settings linux-firmware-nvidia)
+    GPU_PKGS=(nvidia-utils lib32-nvidia-utils nvidia-settings linux-firmware-nvidia)
     ;;
   amd)
     GPU_PKGS=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon linux-firmware-radeon)
@@ -264,6 +281,11 @@ esac
 if (( ${#GPU_PKGS[@]} )); then
   say "Драйвер для $gpu"
   try sudo pacman -S --needed --noconfirm "${GPU_PKGS[@]}"
+fi
+if [[ $gpu == nvidia ]]; then
+  # DKMS-пакет ставим отдельно: если сборка модулей упадёт, userspace-драйвер уже будет.
+  say "NVIDIA: nvidia-open-dkms"
+  try sudo pacman -S --needed --noconfirm nvidia-open-dkms
 fi
 
 if [[ $gpu == nvidia ]]; then
