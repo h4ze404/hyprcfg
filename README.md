@@ -13,7 +13,7 @@
   - `.hidden` — список папок, скрываемых в Thunar (Видео, Документы, Загрузки, Изображения, Музыка, Общедоступные, Проекты, Рабочий стол, Шаблоны, `Pictures`, `Desktop`);
   - `.local/bin/vault-volume-lock` — скрипт, который держит все ALSA-контролы карт с именем `Vault` на 100 % и включёнными;
   - `.local/bin/hyprcfg-discord-fix` — сторож, который ждёт появления Discord и ставит фикс OpenH264 в `~/.local`;
-  - `.local/bin/hidden-desktop.py` — скрывает активное окно в `special:magic` и возвращает его обратно (`SUPER+SHIFT+C`);
+  - `.local/bin/hidden-desktop.py` — скрывает окно под курсором в `special:magic` и возвращает его обратно повторным нажатием с курсором на нём (`SUPER+SHIFT+C`);
   - `.local/bin/screenshot.sh` — скриншот области через `slurp` + `grim` + `wl-copy` (`SUPER+SHIFT+S`);
   - `.local/bin/set-xcursor-xresources.sh` — выносит тему курсора в Xresources для XWayland-приложений;
   - `.local/bin/ark-extract-thunar` — распаковка архива через Ark и открытие папки в Thunar (кастомные действия Thunar);
