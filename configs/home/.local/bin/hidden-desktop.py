@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Win+Shift+C: спрятать активное окно в special:magic / вернуть его обратно.
+"""Win+Shift+C: спрятать окно под курсором в special:magic / вернуть его обратно.
 
-  * окно на обычном столе     -> уходит в скрытый (special:magic);
-  * повторное нажатие         -> возвращается последнее спрятанное окно;
-  * если скрытый стол открыт (Win+C) и в нём фокус -> возвращается то окно.
+  * окно под курсором на обычном столе -> уходит в скрытый (special:magic);
+  * повторное нажатие с курсором на этом же окне -> возвращается на свой стол;
+  * если скрытый стол открыт (Win+C), окна в нём тоже выбираются курсором.
 
 Hyprland 0.57: hyprctl dispatch больше не принимает строки вида
 "movetoworkspace ...", вместо этого нужно вызвать hl.dispatch(диспетчер).
@@ -96,6 +96,46 @@ def special_is_visible():
     )
 
 
+def client_under_cursor():
+    """Верхнее окно под курсором (окна скрытого стола учитываются, только если он показан)."""
+    cursor = json_cmd("cursorpos", "-j") or {}
+    try:
+        cx, cy = int(cursor["x"]), int(cursor["y"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+    show_special = special_is_visible()
+    candidates = []
+    for client in clients():
+        if not client.get("mapped", True) or client.get("hidden"):
+            continue
+        workspace = client.get("workspace") or {}
+        if workspace.get("type") == "special" and not show_special:
+            continue
+        x, y = (client.get("at") or [0, 0])[:2]
+        w, h = (client.get("size") or [0, 0])[:2]
+        if w <= 0 or h <= 0 or not (x <= cx < x + w and y <= cy < y + h):
+            continue
+        candidates.append(client)
+
+    if not candidates:
+        return None
+
+    # Пока показан скрытый стол, его окна рисуются поверх обычных.
+    special = [c for c in candidates if (c.get("workspace") or {}).get("type") == "special"]
+    if special:
+        candidates = special
+
+    # Меньше площадь = выше в стеке; focusHistoryID=0 у самого свежего окна.
+    return min(
+        candidates,
+        key=lambda c: (
+            c["size"][0] * c["size"][1],
+            int(c.get("focusHistoryID") or 0),
+        ),
+    )
+
+
 def hide_special_if_empty():
     if not special_is_visible():
         return
@@ -145,6 +185,7 @@ def hide(client, state):
         {
             "address": address,
             "workspace": workspace.get("name") or str(workspace.get("id") or "1"),
+            "monitor": client.get("monitor"),
         }
     )
     save_state(state)
@@ -157,18 +198,17 @@ def main():
     alive = {c.get("address") for c in clients()}
     state["history"] = [e for e in state["history"] if e.get("address") in alive]
 
-    active = json_cmd("activewindow", "-j") or {}
-    address = active.get("address")
-    workspace = active.get("workspace") or {}
+    # Основной источник — окно под курсором; без него — активное окно.
+    target = client_under_cursor() or (json_cmd("activewindow", "-j") or {})
+    address = target.get("address")
+    workspace = target.get("workspace") or {}
 
     if address and workspace.get("type") == "special":
         restore(address, state)
-    elif state["history"]:
-        restore(state["history"][-1]["address"], state)
     elif address:
-        hide(active, state)
+        hide(target, state)
     elif clients():
-        # Фокуса нет — просто показать/спрятать скрытый стол.
+        # Фокуса и окна под курсором нет — просто показать/спрятать скрытый стол.
         toggle_special()
     save_state(state)
 
