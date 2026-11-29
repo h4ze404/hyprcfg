@@ -99,7 +99,7 @@ Noctalia сама скачает плагины из этих git-источни
 
 GPU определяется по `/sys/class/drm/card*/device/vendor` (с запасным вариантом через `lspci`):
 
-- **NVIDIA** (`0x10de`) — ставится `nvidia-open-dkms`, `nvidia-utils`, `lib32-nvidia-utils`, `nvidia-settings`, `linux-firmware-nvidia`. В `/etc/mkinitcpio.conf` модули `nvidia nvidia_modeset nvidia_uvm nvidia_drm` **добавляются** к существующему списку `MODULES`, не затирая `encrypt`, `lvm2` и другие; в `/etc/kernel/cmdline` добавляется `nvidia_drm.modeset=1`. DKMS-вариант выбран намеренно: он собирает модули и для `linux-cachyos`, и для установленных `linux-zen` и `linux`. Для этого установщик доустанавливает headers для каждого установленного ядра (`linux-headers`, `linux-zen-headers`, `linux-cachyos-headers` и т.п.): без заголовков DKMS не соберёт модуль, а `mkinitcpio -P` упадёт на пресете этого ядра.
+- **NVIDIA** (`0x10de`) — ставится `nvidia-open-dkms`, `nvidia-utils`, `lib32-nvidia-utils`, `nvidia-settings`, `linux-firmware-nvidia`. В `/etc/mkinitcpio.conf` модули `nvidia nvidia_modeset nvidia_uvm nvidia_drm` **добавляются** к существующему списку `MODULES`, не затирая `encrypt`, `lvm2` и другие; в `/etc/kernel/cmdline` (systemd-boot/UKI) или в `GRUB_CMDLINE_LINUX_DEFAULT` файла `/etc/default/grub` (GRUB) добавляется `nvidia_drm.modeset=1`. DKMS-вариант выбран намеренно: он собирает модули и для `linux-cachyos`, и для установленных `linux-zen` и `linux`. Для этого установщик доустанавливает headers для каждого установленного ядра (`linux-headers`, `linux-zen-headers`, `linux-cachyos-headers` и т.п.): без заголовков DKMS не соберёт модуль, а `mkinitcpio -P` упадёт на пресете этого ядра.
 - **AMD** (`0x1002`) — ставится `mesa`, `lib32-mesa`, `vulkan-radeon`, `lib32-vulkan-radeon`, `linux-firmware-radeon` (RADV входит в `vulkan-radeon`). Из `MODULES` удаляются только nvidia-модули, остальные остаются; параметр `nvidia_drm.modeset` убирается.
 - Если GPU не определился — пакеты драйвера и `MODULES`/`cmdline` не трогаются.
 
@@ -185,7 +185,7 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 | `XF86AudioNext` / `Prev` | Следующий / предыдущий трек (резервный бинд; основное управление — Noctalia) |
 | `XF86AudioPlay` / `Pause` | Play/pause (резервный бинд; основное управление — Noctalia) |
 
-`brightnessctl`, `playerctl`, `hyprlauncher`, `hyprshutdown`, `curl`, `xdg-user-dirs`, `xorg-xprop`, а также пакеты `grim`, `slurp`, `wl-clipboard` **в списки не входят**: лаунчер, скриншоты, громкость, яркость и медиауправление обеспечивает Noctalia; `curl`/`xdg-user-dirs`/`xorg-xprop` приходят как зависимости. Привязки в `hyprland.lua` — резервные и сработают, только если нужные утилиты установлены вручную; бинарники `grim`/`slurp`/`wl-copy` уже лежат в `~/.local/bin`.
+`brightnessctl`, `playerctl` и `hyprshutdown` **в списки не входят**: яркость и медиа обеспечивает Noctalia, а `SUPER + M` fallback-ится на `hyprctl`. Зато `hyprlauncher`, `curl`, `grim`, `slurp` и `wl-clipboard` добавлены в `packages/official.txt` — `SUPER + R` и скриншот по `SUPER + SHIFT + S` работают сразу после установки (`screenshot.sh` сначала ищет локальные копии в `~/.local/bin`, потом пакеты в `PATH`). `xdg-user-dirs`, `xorg-xprop` и `zenity` приходят как зависимости; `brightnessctl`/`playerctl` при желании можно доставить вручную.
 
 ### Жесты
 
@@ -231,12 +231,13 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 ### Оболочка
 
 - fish при интерактивном запуске в tty показывает `fastfetch` (переменная `FASTFETCH_SHOWN` защищает от повтора во вложенных оболочках).
-- В `~/.bashrc`, `~/.profile` и `~/.config/environment.d/99-nvidia-shader-cache.conf` заданы `TZ=Europe/Moscow` и лимит кеша шейдеров NVIDIA 8 GiB.
+- `TZ=Europe/Moscow` задан в `~/.config/environment.d/99-timezone.conf`, `~/.bashrc` и `~/.profile`; лимит кеша шейдеров NVIDIA 8 GiB — в `~/.config/environment.d/99-nvidia-shader-cache.conf`, `~/.bashrc`, `~/.profile` и `~/.config/fish/config.fish`.
 
 ## Важно
 
 - Скрипт копирует конфиги в `$HOME` с перезаписью существующих файлов.
 - Обои Noctalia — стандартные, из пакета: `/usr/share/noctalia/assets/noctalia-wallpaper.png`, без пользовательских картинок. Остальные абсолютные пути исходного пользователя установщик автоматически заменяет на текущий `$HOME`. Погоду (координаты в конфиге не заданы) при необходимости поправь под свою систему.
+- Тема курсора `Bibata-Modern-Ice` ставится пакетом `bibata-cursor-theme` из CachyOS (есть в `packages/official.txt`); пользовательская копия в `~/.local/share/icons` в репозиторий не входит.
 - Пакеты `cachyos-*`, `linux-cachyos`, `scx-*` и подобные ставятся из репозитория CachyOS; установщик добавляет его автоматически.
 - В `b4/b4.json` токен MCP заменён на `[redacted]` — это безопасно для публичного репозитория. Токен можно получить/создать заново в web UI b4.
 - Не выложены кеши, cookies, базы данных, история команд, `~/.config/pulse/cookie`, `~/.config/opencode/service.json` и полный b4-бэкап `tar.gz`, так как он содержит секреты.
