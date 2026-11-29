@@ -1,4 +1,4 @@
-configs/.config/QtProject.conf
+"configs/.config/QtProject.conf
 configs/.config/Thunar/accels.scm
 configs/.config/Thunar/uca.xml
 configs/.config/arkrc
@@ -44,7 +44,6 @@ configs/home/.bashrc
 configs/home/.config/environment.d/99-nvidia-shader-cache.conf
 configs/home/.hidden
 configs/home/.local/bin/ark-extract-thunar
-configs/home/.local/bin/hidden-desktop.py
 configs/home/.local/bin/hyprcfg-discord-fix
 configs/home/.local/bin/screenshot.sh
 configs/home/.local/bin/set-xcursor-xresources.sh
@@ -54,3 +53,4 @@ configs/home/.profile
 configs/home/.xsettingsd
 system/hosts
 system/scx_loader.toml
+"
