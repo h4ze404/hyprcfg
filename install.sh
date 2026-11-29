@@ -103,16 +103,19 @@ read_pkgs() {
 
 say "Установка yay"
 if ! command -v yay >/dev/null 2>&1; then
-  try sudo pacman -S --needed --noconfirm base-devel git
-  yay_tmp="$(mktemp -d)"
-  if git clone --depth 1 https://aur.archlinux.org/yay.git "$yay_tmp/yay"; then
-    if ! ( cd "$yay_tmp/yay" && makepkg -si --noconfirm ); then
-      fail "yay не собрался — AUR-пакеты будут пропущены"
+  # В CachyOS yay уже собран — сначала пробуем его, AUR-сборка только как запасной путь.
+  if ! sudo pacman -S --needed --noconfirm yay; then
+    try sudo pacman -S --needed --noconfirm base-devel git
+    yay_tmp="$(mktemp -d)"
+    if git clone --depth 1 https://aur.archlinux.org/yay.git "$yay_tmp/yay"; then
+      if ! ( cd "$yay_tmp/yay" && makepkg -si --noconfirm ); then
+        fail "yay не собрался — AUR-пакеты будут пропущены"
+      fi
+    else
+      fail "Не удалось склонировать yay"
     fi
-  else
-    fail "Не удалось склонировать yay"
+    rm -rf "$yay_tmp"
   fi
-  rm -rf "$yay_tmp"
 else
   echo "yay уже установлен"
 fi
