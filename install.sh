@@ -314,21 +314,29 @@ else
   warn "Не удалось определить GPU — MODULES и cmdline не трогаются."
 fi
 
+MKINITCPIO_OK=1
 if [[ $gpu == nvidia || $gpu == amd ]]; then
   say "Пересборка initramfs"
-  try sudo mkinitcpio -P
+  if ! sudo mkinitcpio -P; then
+    MKINITCPIO_OK=0
+    fail "mkinitcpio -P завершился с ошибкой — загрузчик не обновляю, сначала исправь DKMS/headers"
+  fi
 fi
 
-say "Обновление загрузчика"
-if command -v grub-mkconfig >/dev/null 2>&1; then
-  try sudo grub-mkconfig -o /boot/grub/grub.cfg
-elif command -v bootctl >/dev/null 2>&1 && bootctl status 2>/dev/null | grep -qi 'systemd-boot'; then
-  try sudo bootctl update
-  warn "Проверь /boot/loader/entries: для linux-cachyos может понадобиться отдельный пункт."
-elif command -v limine >/dev/null 2>&1; then
-  warn "Limine: добавь пункт linux-cachyos в /boot/limine.conf вручную."
+if (( MKINITCPIO_OK )); then
+  say "Обновление загрузчика"
+  if command -v grub-mkconfig >/dev/null 2>&1; then
+    try sudo grub-mkconfig -o /boot/grub/grub.cfg
+  elif command -v bootctl >/dev/null 2>&1 && bootctl status 2>/dev/null | grep -qi 'systemd-boot'; then
+    try sudo bootctl update
+    warn "Проверь /boot/loader/entries: для linux-cachyos может понадобиться отдельный пункт."
+  elif command -v limine >/dev/null 2>&1; then
+    warn "Limine: добавь пункт linux-cachyos в /boot/limine.conf вручную."
+  else
+    warn "Загрузчик не распознан — проверь пункт linux-cachyos вручную."
+  fi
 else
-  warn "Загрузчик не распознан — проверь пункт linux-cachyos вручную."
+  warn "Загрузчик не обновлён: сначала исправь ошибку mkinitcpio/DKMS и запусти установщик снова."
 fi
 
 say "Кастомные записи /etc/hosts"
