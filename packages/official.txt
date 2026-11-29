@@ -28,6 +28,7 @@ limine
 linux-cachyos
 linux-cachyos-headers
 linux-firmware
+linux-headers
 linux-zen
 linux-zen-headers
 lrzip
