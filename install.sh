@@ -142,8 +142,10 @@ fi
 
 say "Заголовки для установленных ядер"
 # DKMS собирает модуль для каждого установленного ядра, которому есть headers.
-for kernel in linux linux-lts linux-zen linux-hardened linux-cachyos; do
-  if pacman -Q "$kernel" >/dev/null 2>&1; then
+mapfile -t KERNELS < <(pacman -Qq 2>/dev/null |
+  grep -E '^linux(-lts|-zen|-hardened|-cachyos|-rt|-rt-lts)?$' || true)
+for kernel in "${KERNELS[@]}"; do
+  if pacman -Si "${kernel}-headers" >/dev/null 2>&1; then
     try sudo pacman -S --needed --noconfirm "${kernel}-headers"
   fi
 done
