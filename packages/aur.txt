@@ -2,4 +2,3 @@ equicord-installer-bin
 google-chrome
 opencode-desktop-bin
 osu-lazer-bin
-yay-debug
