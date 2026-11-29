@@ -65,6 +65,9 @@ install_configs() {
     "$HOME/.local/bin/vault-volume-lock"
 }
 try install_configs
+if [[ ! -f "$HOME/.config/hypr/hyprland.lua" ]]; then
+  fail "Конфиг Hyprland не скопирован: $HOME/.config/hypr/hyprland.lua"
+fi
 
 say "Репозиторий CachyOS"
 CACHY_MIRRORLIST="/etc/pacman.d/cachyos-mirrorlist"
