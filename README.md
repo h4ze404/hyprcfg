@@ -148,7 +148,7 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 | `SUPER + Q` | Закрыть окно |
 | `SUPER + M` | Выйти из Hyprland (`hyprshutdown`, иначе `exit`) |
 | `SUPER + T` | Терминал `kitty` |
-| `SUPER + E` | Файловый менеджер `thunar` |
+| `SUPER + E` | Файловый менеджер `tfm` (по умолчанию везде, для вставки/отправки — yazi) |
 | `SUPER + B` | Браузер `google-chrome-stable` |
 | `SUPER + A` | Развернуть плавающее окно на весь экран, оставив его плавающим; повтор — вернуть прежний размер |
 | `SUPER + W` | Включить/выключить плавающее состояние окна (toggle floating) |
@@ -165,7 +165,7 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 | `SUPER + C` | Scratchpad: выглянуть в специальный workspace `magic` |
 | `SUPER + SHIFT + C` | `~/.local/bin/hidden-desktop.py` (спрятать/вернуть окно под курсором) |
 | `SUPER + SHIFT + S` | Скриншот области: сохранить в `~/Изображения/Screenshots` и скопировать в буфер |
-| `SUPER + R` | `hyprlauncher` (меню приложений) |
+| `SUPER + R` | Noctalia: начать/остановить запись экрана (screen recorder) |
 | `SUPER + Space` | Noctalia: открыть/закрыть лаунчер |
 | `SUPER + X` | Noctalia: панель `Control Center → System` (CPU/RAM и т.д.) |
 | `SUPER + V` | Noctalia: история буфера обмена |
@@ -185,7 +185,7 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 | `XF86AudioNext` / `Prev` | Следующий / предыдущий трек (резервный бинд; основное управление — Noctalia) |
 | `XF86AudioPlay` / `Pause` | Play/pause (резервный бинд; основное управление — Noctalia) |
 
-`brightnessctl`, `playerctl` и `hyprshutdown` **в списки не входят**: яркость и медиа обеспечивает Noctalia, а `SUPER + M` fallback-ится на `hyprctl`. Зато `hyprlauncher`, `curl`, `grim`, `slurp` и `wl-clipboard` добавлены в `packages/official.txt` — `SUPER + R` и скриншот по `SUPER + SHIFT + S` работают сразу после установки (`screenshot.sh` сначала ищет локальные копии в `~/.local/bin`, потом пакеты в `PATH`). `xdg-user-dirs`, `xorg-xprop` и `zenity` приходят как зависимости; `brightnessctl`/`playerctl` при желании можно доставить вручную.
+`brightnessctl`, `playerctl` и `hyprshutdown` **в списки не входят**: яркость и медиа обеспечивает Noctalia, а `SUPER + M` fallback-ится на `hyprctl`. Зато `curl`, `grim`, `slurp` и `wl-clipboard` добавлены в `packages/official.txt` — `SUPER + R` и скриншот по `SUPER + SHIFT + S` работают сразу после установки (`screenshot.sh` сначала ищет локальные копии в `~/.local/bin`, потом пакеты в `PATH`). `xdg-user-dirs`, `xorg-xprop` и `zenity` приходят как зависимости; `brightnessctl`/`playerctl` при желании можно доставить вручную.
 
 ### Жесты
 
