@@ -1,0 +1,18 @@
+{
+  "mcp": {
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": [
+          "/home/h4ze404/.local/bin/browse",
+          "mcp"
+        ],
+        "cwd": "/home/h4ze404",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
+      }
+    }
+  }
+}
