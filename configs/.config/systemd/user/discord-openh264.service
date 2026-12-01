@@ -1,8 +1,0 @@
-[Unit]
-Description=Ensure Discord OpenH264 codec is present
-After=network-online.target
-ConditionPathExists=%h/.local/bin/discord-openh264-fix
-
-[Service]
-Type=oneshot
-ExecStart=%h/.local/bin/discord-openh264-fix

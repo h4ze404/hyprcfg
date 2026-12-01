@@ -1,8 +1,0 @@
-[General]
-ColorScheme=BreezeDark
-TerminalApplication=kitty
-TerminalService=kitty.desktop
-
-[PreviewSettings]
-EnableRemoteFolderThumbnail=false
-MaximumRemoteSize=0

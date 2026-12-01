@@ -1,8 +1,0 @@
-[Unit]
-Description=Install Discord OpenH264 fix from GitHub when Discord appears
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=oneshot
-ExecStart=%h/.local/bin/hyprcfg-discord-fix

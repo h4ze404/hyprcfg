@@ -1,9 +1,0 @@
-[Unit]
-Description=Periodic check for Discord OpenH264 codec
-
-[Timer]
-OnBootSec=2min
-OnUnitActiveSec=6h
-
-[Install]
-WantedBy=timers.target
