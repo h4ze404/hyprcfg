@@ -322,7 +322,6 @@ hl.bind(mainMod .. " + D", hl.dsp.window.fullscreen({ mode = "maximized", action
 -- Fullscreen window
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 -- Noctalia launcher (app menu)
 hl.bind(mainMod .. " + space", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 -- Noctalia system monitor (Control Center -> System: CPU/RAM/etc.)
@@ -376,6 +375,12 @@ hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = tr
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+
+-- Screen Recorder (Noctalia plugin)
+-- Win + R: начать / остановить обычную запись экрана
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("noctalia msg plugin noctalia/screen_recorder:service all toggle"))
+
+-- Win + Shift + R: освобождено (ранее был буфер повтора, теперь свободно)
 
 
 --------------------------------
