@@ -90,6 +90,9 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- Qt/KDE-приложения (в т.ч. Ark) должны использовать тёмную палитру,
 -- иначе их диалоги остаются белыми в Hyprland.
 hl.env("QT_QPA_PLATFORMTHEME", "xdgdesktopportal")
+-- GTK-приложения (Chrome, Telegram и др.) открывают выбор файла через портал,
+-- а портал FileChooser настроен на xdg-desktop-portal-termfilechooser → yazi.
+hl.env("GTK_USE_PORTAL", "1")
 
 
 -----------------------

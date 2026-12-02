@@ -1,5 +1,5 @@
 [Default Applications]
-text/html=nvim.desktop
+text/html=google-chrome.desktop
 x-scheme-handler/http=google-chrome.desktop
 x-scheme-handler/https=google-chrome.desktop
 x-scheme-handler/about=google-chrome.desktop
@@ -200,5 +200,6 @@ application/x-python3=nvim.desktop
 application/x-cmake=nvim.desktop
 application/x-gettext-translation=nvim.desktop
 x-scheme-handler/discord-1216669957799018608=discord-1216669957799018608.desktop
+x-scheme-handler/dayzbeans=dayz-beans-launcher-handler.desktop
 
 [Added Associations]

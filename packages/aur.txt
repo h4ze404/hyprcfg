@@ -1,4 +1,7 @@
 equicord-installer-bin
 google-chrome
-opencode-desktop-bin
+opencode-beta
 osu-lazer-bin
+tfm-bin
+xdg-desktop-portal-termfilechooser
+yay-debug

@@ -5,18 +5,17 @@
 ## Что внутри
 
 - `install.sh` — подключает репозиторий CachyOS, ставит `yay`, все пакеты из списков, драйвер под найденную видеокарту, копирует конфиги, восстанавливает `/etc/hosts`, настраивает `scx_bpfland`/Gaming и performance, подключает плагины Noctalia, включает пользовательские сервисы и ставит/настраивает `b4`.
-- `packages/official.txt` — явно установленные пакеты из официальных репозиториев (без GPU-специфичных, их ставит ветвление в `install.sh`).
-- `packages/aur.txt` — явно установленные AUR-пакеты.
-- `packages/all.txt` — общий список явно установленных пакетов, включая вариант с AMD.
+- `packages/official.txt` — явно установленные пакеты из официальных репозиториев, точная копия `pacman -Qqen` с этой машины.
+- `packages/aur.txt` — явно установленные AUR-пакеты, точная копия `pacman -Qqem`.
+- `packages/all.txt` — все явно установленные пакеты (`pacman -Qqe`): официальные + AUR.
 - `configs/.config/` — пользовательские конфиги из `~/.config`.
 - `configs/home/` — dotfiles и файлы из домашней директории, включая:
-  - `.hidden` — список папок, скрываемых в Thunar (Видео, Документы, Загрузки, Изображения, Музыка, Общедоступные, Проекты, Рабочий стол, Шаблоны, `Pictures`, `Desktop`);
+  - `.hidden` — список скрываемых папок (Видео, Документы, Загрузки, Изображения, Музыка, Общедоступные, Проекты, Рабочий стол, Шаблоны, `Pictures`, `Desktop`);
   - `.local/bin/vault-volume-lock` — скрипт, который держит все ALSA-контролы карт с именем `Vault` на 100 % и включёнными;
   - `.local/bin/hyprcfg-discord-fix` — сторож, который ждёт появления Discord и ставит фикс OpenH264 в `~/.local`;
   - `.local/bin/hidden-desktop.py` — скрывает окно под курсором в `special:magic` и возвращает его обратно повторным нажатием с курсором на нём (`SUPER+SHIFT+C`);
   - `.local/bin/screenshot.sh` — скриншот области через `slurp` + `grim` + `wl-copy` (`SUPER+SHIFT+S`);
   - `.local/bin/set-xcursor-xresources.sh` — выносит тему курсора в Xresources для XWayland-приложений;
-  - `.local/bin/ark-extract-thunar` — распаковка архива через Ark и открытие папки в Thunar (кастомные действия Thunar);
   - `.local/state/noctalia/settings.toml` — источники и включённые плагины Noctalia, стандартные обои из пакета.
 - `system/hosts` — кастомные записи для `/etc/hosts` (GitHub, Telegram, Discord).
 - `system/scx_loader.toml` — конфиг `scx_loader`: `scx_bpfland` и режим `Gaming` по умолчанию.
@@ -137,6 +136,12 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 
 Установщик включает `hyprcfg-discord-fix.timer`: раз в 5 минут он проверяет, появился ли нативный Discord, и если да — скачивает `install.fish` из `https://github.com/h4ze404/discord_openh264_fix` и запускает его от обычного пользователя. Фикс кладёт helper и лаунчер-обёртку в `~/.local/bin`, правит `.desktop`, включает свой `discord-openh264.timer` и ставит сам кодек в кэш Discord. После успешной установки сторож сам отключает свой таймер; при обновлении Discord кодек обновляет уже таймер upstream-фикса. Если Discord ещё не установлен, сторож просто ждёт его появления.
 
+## Файловый менеджер
+
+- `tfm` — файловый менеджер по умолчанию везде: `SUPER + E`, `inode/directory` в `mimeapps.list`, открытие папок из приложений.
+- `yazi` — только диалог выбора/отправки файла. `xdg-desktop-portal-termfilechooser` настроен на `yazi-wrapper.sh`, а `hyprland-portals.conf` направляет `FileChooser` в `termfilechooser`. `GTK_USE_PORTAL=1` и `QT_QPA_PLATFORMTHEME=xdgdesktopportal` заставляют Chrome, Telegram и другие приложения открывать файловый диалог через портал, то есть в `yazi`.
+- Thunar не используется и удалён из конфигов и списков пакетов.
+
 ## Горячие клавиши
 
 Источник — `configs/.config/hypr/hyprland.lua`. Основной модификатор `SUPER` — клавиша Windows. Раскладки `us,ru` переключаются `Alt+Shift` (`grp:alt_shift_toggle`).
@@ -237,8 +242,8 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 
 - Скрипт копирует конфиги в `$HOME` с перезаписью существующих файлов.
 - Обои Noctalia — стандартные, из пакета: `/usr/share/noctalia/assets/noctalia-wallpaper.png`, без пользовательских картинок. Остальные абсолютные пути исходного пользователя установщик автоматически заменяет на текущий `$HOME`. Погоду (координаты в конфиге не заданы) при необходимости поправь под свою систему.
-- Тема курсора `Bibata-Modern-Ice` ставится пакетом `bibata-cursor-theme` из CachyOS (есть в `packages/official.txt`); пользовательская копия в `~/.local/share/icons` в репозиторий не входит.
+- Тема курсора `Bibata-Modern-Ice` задаётся в `hyprland.lua`; пакет `bibata-cursor-theme` в списки не входит (списки — точная копия установленного), тему нужно положить в `~/.local/share/icons` или поставить отдельно.
 - Пакеты `cachyos-*`, `linux-cachyos`, `scx-*` и подобные ставятся из репозитория CachyOS; установщик добавляет его автоматически.
 - В `b4/b4.json` токен MCP заменён на `[redacted]` — это безопасно для публичного репозитория. Токен можно получить/создать заново в web UI b4.
 - Не выложены кеши, cookies, базы данных, история команд, `~/.config/pulse/cookie`, `~/.config/opencode/service.json` и полный b4-бэкап `tar.gz`, так как он содержит секреты.
-- Два внешних бинарника из `~/.local/bin` — `browse` (интеграция OpenCode) и `choose-folder-dark` (тёмный GTK4-диалог для Ark) — в репозиторий не входят. Конфиги ссылаются на них, но установщик это не ломает: `ark-extract-thunar` при отсутствии `choose-folder-dark` падает на `zenity` (приходит как зависимость), а `browse` нужен только если используется соответствующая интеграция.
+- Внешний бинарник `browse` (интеграция OpenCode) в репозиторий не входит: он нужен только если используется соответствующая интеграция.

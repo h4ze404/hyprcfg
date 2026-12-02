@@ -70,7 +70,6 @@ install_configs() {
 
   # GitHub Web UI загружает файлы без executable-бита — выставляем его сами.
   chmod +x \
-    "$HOME/.local/bin/ark-extract-thunar" \
     "$HOME/.local/bin/hidden-desktop.py" \
     "$HOME/.local/bin/hyprcfg-discord-fix" \
     "$HOME/.local/bin/screenshot.sh" \
@@ -137,17 +136,13 @@ else
 fi
 
 KERNEL_PKGS=(
-  linux linux-headers
-  linux-lts linux-lts-headers
-  linux-zen linux-zen-headers
-  linux-hardened linux-hardened-headers
   linux-cachyos linux-cachyos-headers
 )
 
 say "Ядро и заголовки"
 # Ставим отдельно от остальных пакетов: если ядро не встанет, остальное всё равно установится.
 try sudo pacman -S --needed --noconfirm \
-  linux-cachyos linux-cachyos-headers linux-zen linux-zen-headers linux-headers
+  linux-cachyos linux-cachyos-headers
 
 say "Установка пакетов"
 mapfile -t OFFICIAL_PKGS < <(read_pkgs "$REPO_DIR/packages/official.txt")
@@ -337,7 +332,7 @@ set_kernel_param() {
 GPU_PKGS=()
 case "$gpu" in
   nvidia)
-    GPU_PKGS=(nvidia-utils lib32-nvidia-utils nvidia-settings linux-firmware-nvidia)
+    GPU_PKGS=(nvidia-utils lib32-nvidia-utils nvidia-settings)
     ;;
   amd)
     GPU_PKGS=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon linux-firmware-radeon)
