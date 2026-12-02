@@ -147,6 +147,14 @@ KERNEL_PKGS=(
   linux-cachyos linux-cachyos-headers
 )
 
+# Пакеты, которые нельзя ставить в общей транзакции.
+# pahole уже поставлен из cachyos (см. выше). В extra лежит 1:1.32-1, и если
+# передать pahole в общий pacman -S, он откатит пакет и сломает зависимость
+# linux-cachyos-headers (pahole>=1:1.32-2). Поэтому исключаем его из списка.
+BULK_SKIP_PKGS=(
+  "${KERNEL_PKGS[@]}" pahole
+)
+
 say "Ядро и заголовки"
 # Ставим отдельно от остальных пакетов: если ядро не встанет, остальное всё равно установится.
 try sudo pacman -S --needed --noconfirm \
@@ -158,14 +166,14 @@ mapfile -t AUR_PKGS < <(read_pkgs "$REPO_DIR/packages/aur.txt")
 REST_PKGS=()
 for pkg in "${OFFICIAL_PKGS[@]}"; do
   skip=0
-  for kernel_pkg in "${KERNEL_PKGS[@]}"; do
-    [[ $pkg == "$kernel_pkg" ]] && skip=1 && break
+  for skip_pkg in "${BULK_SKIP_PKGS[@]}"; do
+    [[ $pkg == "$skip_pkg" ]] && skip=1 && break
   done
   ((skip)) || REST_PKGS+=("$pkg")
 done
 if (( ${#REST_PKGS[@]} )); then
   # Официальные пакеты ставим напрямую pacman: меньше слоёв, чем yay.
-  # Ядро и headers уже стоят отдельной транзакцией и сюда не попадают.
+  # Ядро, headers и pahole уже стоят отдельными транзакциями и сюда не попадают.
   try sudo pacman -S --needed --noconfirm "${REST_PKGS[@]}"
 fi
 if (( ${#AUR_PKGS[@]} )); then
