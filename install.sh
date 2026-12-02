@@ -359,12 +359,15 @@ case "$gpu" in
     GPU_PKGS=(mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon linux-firmware-radeon)
     ;;
 esac
-# Ядро CachyOS (отдельно, не зависит от GPU) — добавляем параметры GRUB независимо от GPU
+
+
 if (( ${#GPU_PKGS[@]} )); then
 
-			set_kernel_param "key" "linux-cachyos linux-cachyos-headers"\nset_kernel_param "GRUB_CMDLINE_LINUX_DEFAULT" "linux-cachyos linux-cachyos-headers"\nset_kernel_param "GRUB_CMDLINE_LINUX" "linux-cachyos linux-cachyos-headers"
-			  say "Драйвер для $gpu"
-			  try sudo pacman -S --needed --noconfirm "${GPU_PKGS[@]}"
+  set_kernel_param "key" "linux-cachyos linux-cachyos-headers"
+  set_kernel_param "GRUB_CMDLINE_LINUX_DEFAULT" "linux-cachyos linux-cachyos-headers"
+  set_kernel_param "GRUB_CMDLINE_LINUX" "linux-cachyos linux-cachyos-headers"
+  say "Драйвер для $gpu"
+  try sudo pacman -S --needed --noconfirm "${GPU_PKGS[@]}"
 fi
 if [[ $gpu == nvidia ]]; then
   # DKMS-пакет ставим отдельно: если сборка модулей упадёт, userspace-драйвер уже будет.
