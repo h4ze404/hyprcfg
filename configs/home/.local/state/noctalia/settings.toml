@@ -204,7 +204,7 @@ width = 356
 
 [widget.cat]
 show_cpu_percent = true
-type = "dotnetrob/cat:cat"
+type = "cat:cat"
 
 [widget.media]
 rotate_album_art = true
