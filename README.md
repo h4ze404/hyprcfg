@@ -16,7 +16,7 @@
   - `.local/bin/hidden-desktop.py` — скрывает окно под курсором в `special:magic` и возвращает его обратно повторным нажатием с курсором на нём (`SUPER+SHIFT+C`);
   - `.local/bin/screenshot.sh` — скриншот области через `slurp` + `grim` + `wl-copy` (`SUPER+SHIFT+S`);
   - `.local/bin/set-xcursor-xresources.sh` — выносит тему курсора в Xresources для XWayland-приложений;
-  - `.local/state/noctalia/settings.toml` — источники и включённые плагины Noctalia, стандартные обои из пакета.
+  - `.local/state/noctalia/settings.toml` — полный конфиг Noctalia: источники и включённые плагины, их настройки, панель, Control Center, тема и обои;
 - `system/hosts` — кастомные записи для `/etc/hosts` (GitHub, Telegram, Discord).
 - `system/scx_loader.toml` — конфиг `scx_loader`: `scx_bpfland` и режим `Gaming` по умолчанию.
 - `b4/b4.json` — безопасная копия конфига b4 (кнопка **Settings → System → Backup → Скачать безопасную копию**, b4 `v1.93.0`).
@@ -79,14 +79,28 @@ B4_VERSION=v1.93.0 ./install.sh
 
 ### Плагины Noctalia
 
-`configs/home/.local/state/noctalia/settings.toml` содержит источники плагинов и список включённых:
+`configs/home/.local/state/noctalia/settings.toml` — полный рабочий конфиг: источники, включённые плагины, настройки плагинов, виджеты, тема и обои.
 
-- `h4ze404/gamemode` — плитка Gamemode в Control Center, переключает `general.allow_tearing` в Hyprland (источник `https://github.com/h4ze404/tearing_noctalia.git`);
-- официальный и community-источники Noctalia.
+Источники плагинов:
 
-Также в конфиге зафиксированы виджеты верхней панели (`launcher`, `wallpaper`, `workspaces`, `cpu`, `ram`; CPU показывает ядра), быстрые действия Control Center (`wifi`, `nightlight`, `h4ze404/gamemode:toggle`) и стандартные обои Noctalia.
+- `official` — `https://github.com/noctalia-dev/official-plugins`;
+- `community` — `https://github.com/noctalia-dev/community-plugins`;
+- `tearing-noctalia` — `https://github.com/h4ze404/tearing_noctalia.git`.
 
-Noctalia сама скачает плагины из этих git-источников при первом запуске после установки.
+Включённые плагины:
+
+- `h4ze404/gamemode` — плитка Gamemode в Control Center, переключает `general.allow_tearing` в Hyprland;
+- `dotnetrob/cat` — виджет `cat` в верхней панели (показывает загрузку CPU);
+- `noctalia/screen_recorder` — запись экрана и replay-буфер (`SUPER + R`), настройки: 1920×1080, 120 fps, CFR, звук `both`, replay 120 с на диск;
+- `noctalia/wallhaven` — панель и шорткат выбора обоев Wallhaven.
+
+Панель: `start = workspaces, cat, ram`; `center = audio_visualizer, clock, audio_visualizer`; `end = media, tray, notifications, volume, brightness, battery, keyboard_layout, session`.
+
+Control Center: скрыты вкладки `monitor`, `power`, `network`, `bluetooth`; шорткаты — `nightlight`, `h4ze404/gamemode:toggle`, `wallpaper`, `noctalia/wallhaven:shortcut`, `noctalia/screen_recorder:toggle`.
+
+Тема — community-палитра `Rosey AMOLED` (`configs/home/.local/state/noctalia/community-palettes/Rosey%20AMOLED.json`), обои — `Изображения/wallhaven-jxg9qw.jpg` (лежат в репозитории). Блокировка через 600 с, выключение экрана через 660 с, погода для `Замишево`.
+
+Noctalia сама скачает код плагинов из git-источников при первом запуске после установки; настройки плагинов уже лежат в `settings.toml`.
 
 ### Репозиторий CachyOS
 
@@ -190,7 +204,7 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 | `XF86AudioNext` / `Prev` | Следующий / предыдущий трек (резервный бинд; основное управление — Noctalia) |
 | `XF86AudioPlay` / `Pause` | Play/pause (резервный бинд; основное управление — Noctalia) |
 
-`brightnessctl`, `playerctl` и `hyprshutdown` **в списки не входят**: яркость и медиа обеспечивает Noctalia, а `SUPER + M` fallback-ится на `hyprctl`. Зато `curl`, `grim`, `slurp` и `wl-clipboard` добавлены в `packages/official.txt` — `SUPER + R` и скриншот по `SUPER + SHIFT + S` работают сразу после установки (`screenshot.sh` сначала ищет локальные копии в `~/.local/bin`, потом пакеты в `PATH`). `xdg-user-dirs`, `xorg-xprop` и `zenity` приходят как зависимости; `brightnessctl`/`playerctl` при желании можно доставить вручную.
+`brightnessctl`, `playerctl` и `hyprshutdown` **в списки не входят**: яркость и медиа обеспечивает Noctalia, а `SUPER + M` fallback-ится на `hyprctl`. Зато `curl` и `slurp` добавлены в `packages/official.txt`; для скриншота по `SUPER + SHIFT + S` при необходимости доставь `grim` и `wl-clipboard` (`screenshot.sh` сначала ищет локальные копии в `~/.local/bin`, потом пакеты в `PATH`). `xdg-user-dirs`, `xorg-xprop` и `zenity` приходят как зависимости; `brightnessctl`/`playerctl` при желании можно доставить вручную.
 
 ### Жесты
 
@@ -241,7 +255,7 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 ## Важно
 
 - Скрипт копирует конфиги в `$HOME` с перезаписью существующих файлов.
-- Обои Noctalia — стандартные, из пакета: `/usr/share/noctalia/assets/noctalia-wallpaper.png`, без пользовательских картинок. Остальные абсолютные пути исходного пользователя установщик автоматически заменяет на текущий `$HOME`. Погоду (координаты в конфиге не заданы) при необходимости поправь под свою систему.
+- Обои Noctalia — `Изображения/wallhaven-jxg9qw.jpg`, файл лежит в репозитории и копируется установщиком; в `settings.toml` путь `/home/h4ze404` автоматически заменяется на текущий `$HOME`. Погода настроена на `Замишево`, при необходимости поправь адрес под свою систему.
 - Тема курсора `Bibata-Modern-Ice` ставится автоматически: `bibata-cursor-theme` есть в `packages/official.txt` и дополнительно проверяется в `install.sh`; имя курсора прописано в `hyprland.lua`, GTK 3/4 и `~/.icons/default/index.theme`.
 - Пакеты `cachyos-*`, `linux-cachyos`, `scx-*` и подобные ставятся из репозитория CachyOS; установщик добавляет его автоматически.
 - В `b4/b4.json` токен MCP заменён на `[redacted]` — это безопасно для публичного репозитория. Токен можно получить/создать заново в web UI b4.

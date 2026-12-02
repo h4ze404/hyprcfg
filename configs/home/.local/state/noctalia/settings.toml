@@ -1,19 +1,41 @@
 config_version = 20
 
 [bar.default]
-start = [ "launcher", "wallpaper", "workspaces", "cpu", "ram" ]
+center = [ "audio_visualizer", "clock", "audio_visualizer" ]
+end = [ "media", "tray", "notifications", "volume", "brightness", "battery", "keyboard_layout", "session" ]
+start = [ "workspaces", "cat", "ram" ]
 
 [calendar]
 enabled = true
 
-[[control_center.shortcuts]]
-type = "wifi"
+[control_center]
+hidden_tabs = [ "monitor", "power", "network", "bluetooth" ]
 
-[[control_center.shortcuts]]
-type = "nightlight"
+    [[control_center.shortcuts]]
+    type = "nightlight"
 
-[[control_center.shortcuts]]
-type = "h4ze404/gamemode:toggle"
+    [[control_center.shortcuts]]
+    type = "h4ze404/gamemode:toggle"
+
+    [[control_center.shortcuts]]
+    type = "wallpaper"
+
+    [[control_center.shortcuts]]
+    type = "noctalia/wallhaven:shortcut"
+
+    [[control_center.shortcuts]]
+    type = "noctalia/screen_recorder:toggle"
+
+[desktop_widgets]
+schema_version = 2
+widget_order = []
+
+    [desktop_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [desktop_widgets.widget]
 
 [idle]
 behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
@@ -21,7 +43,7 @@ pre_action_fade_seconds = 0
 
     [idle.behavior.lock]
     action = "lock"
-    enabled = false
+    enabled = true
     timeout = 600.0
 
     [idle.behavior.lock-and-suspend]
@@ -36,6 +58,9 @@ pre_action_fade_seconds = 0
 
 [location]
 address = "Замишево"
+
+[lockscreen]
+blurred_desktop = true
 
 [lockscreen_widgets]
 enabled = false
@@ -105,8 +130,25 @@ widget_order = [ "lockscreen-login-box@HDMI-A-1", "lockscreen-login-box@HDMI-A-2
         show_unlock_hint = true
         show_weather = true
 
+[osd.kinds]
+keyboard_layout = false
+lock_keys = false
+privacy = false
+
+[plugin_settings."noctalia/screen_recorder"]
+audio_source = "both"
+frame_rate = 120
+frame_rate_mode = "cfr"
+replay_duration = 120
+replay_enabled = true
+replay_storage = "disk"
+resolution = "1920x1080"
+restore_portal = true
+video_qp = 10
+video_source = "monitor"
+
 [plugins]
-enabled = [ "h4ze404/gamemode" ]
+enabled = [ "h4ze404/gamemode", "dotnetrob/cat", "noctalia/screen_recorder", "noctalia/wallhaven" ]
 
     [[plugins.source]]
     kind = "git"
@@ -128,32 +170,44 @@ polkit_agent = true
 screen_time_colorize_icons = true
 screen_time_enabled = true
 
+    [shell.panel]
+    control_center_placement = "floating"
+
 [theme]
 builtin = "Noctalia"
-community_palette = "Oxocarbon"
+community_palette = "Rosey AMOLED"
 mode = "dark"
-source = "wallpaper"
+source = "community"
 wallpaper_scheme = "m3-content"
 
     [theme.templates]
     builtin_ids = [ "btop", "cava" ]
 
 [wallpaper.default]
-path = "/usr/share/noctalia/assets/noctalia-wallpaper.png"
+path = "/home/h4ze404/Изображения/wallhaven-jxg9qw.jpg"
 
 [wallpaper.last]
-path = "/usr/share/noctalia/assets/noctalia-wallpaper.png"
+path = "/home/h4ze404/Изображения/wallhaven-jxg9qw.jpg"
 
 [wallpaper.monitors.HDMI-A-1]
-path = "/usr/share/noctalia/assets/noctalia-wallpaper.png"
+path = "/home/h4ze404/Изображения/wallhaven-jxg9qw.jpg"
 
 [wallpaper.monitors.HDMI-A-2]
-path = "/usr/share/noctalia/assets/noctalia-wallpaper.png"
+path = "/home/h4ze404/Изображения/wallhaven-jxg9qw.jpg"
 
 [weather]
 enabled = true
 refresh_minutes = 10
 
-[widget.cpu]
-capsule = false
-show_cpu_cores = true
+[widget.audio_visualizer]
+width = 356
+
+[widget.cat]
+show_cpu_percent = true
+type = "dotnetrob/cat:cat"
+
+[widget.media]
+rotate_album_art = true
+
+[widget.ram]
+label_show_units = false
