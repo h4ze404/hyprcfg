@@ -183,7 +183,7 @@
         "allow_active_probes": true,
         "allow_writes": true,
         "enabled": true,
-        "token": "[redacted]"
+        "token": "<YOUR_B4_TOKEN>"
       }
     }
   },

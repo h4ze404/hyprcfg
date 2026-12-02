@@ -148,7 +148,7 @@ video_qp = 10
 video_source = "monitor"
 
 [plugins]
-enabled = [ "h4ze404/gamemode", "dotnetrob/cat", "noctalia/screen_recorder", "noctalia/wallhaven" ]
+enabled = [ "h4ze404/gamemode", "cat", "noctalia/screen_recorder", "noctalia/wallhaven" ]
 
     [[plugins.source]]
     kind = "git"
