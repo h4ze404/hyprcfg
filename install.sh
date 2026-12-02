@@ -168,6 +168,11 @@ if (( ${#AUR_PKGS[@]} )); then
   fi
 fi
 
+say "Курсор Bibata-Modern-Ice"
+# Пакет есть в репозитории CachyOS; ставим отдельно, чтобы курсор был даже
+# если основной список пакетов отработал с ошибкой.
+try sudo pacman -S --needed --noconfirm bibata-cursor-theme
+
 say "Заголовки для установленных ядер"
 # DKMS собирает модуль для каждого установленного ядра, которому есть headers.
 mapfile -t KERNELS < <(pacman -Qq 2>/dev/null |

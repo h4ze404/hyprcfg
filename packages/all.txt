@@ -4,6 +4,7 @@ arj
 ark
 base
 base-devel
+bibata-cursor-theme
 btop
 btrfs-progs
 cachyos-keyring
