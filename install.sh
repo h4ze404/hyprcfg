@@ -68,6 +68,14 @@ install_configs() {
     "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/state" \
     "$HOME/.bashrc" "$HOME/.profile" 2>/dev/null || true)
 
+  # Обои при установке всегда стандартные, из пакета Noctalia:
+  # перезаписываем path во всех секциях [wallpaper.*].
+  local noctalia_settings="$HOME/.local/state/noctalia/settings.toml"
+  if [[ -f "$noctalia_settings" ]]; then
+    sed -i -E 's#^path = ".*"$#path = "/usr/share/noctalia/assets/noctalia-wallpaper.png"#' \
+      "$noctalia_settings" || return 1
+  fi
+
   # GitHub Web UI загружает файлы без executable-бита — выставляем его сами.
   chmod +x \
     "$HOME/.local/bin/hidden-desktop.py" \

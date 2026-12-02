@@ -98,7 +98,7 @@ B4_VERSION=v1.93.0 ./install.sh
 
 Control Center: скрыты вкладки `monitor`, `power`, `network`, `bluetooth`; шорткаты — `nightlight`, `h4ze404/gamemode:toggle`, `wallpaper`, `noctalia/wallhaven:shortcut`, `noctalia/screen_recorder:toggle`.
 
-Тема — community-палитра `Rosey AMOLED` (`configs/home/.local/state/noctalia/community-palettes/Rosey%20AMOLED.json`), обои — `Изображения/wallhaven-jxg9qw.jpg` (лежат в репозитории). Блокировка через 600 с, выключение экрана через 660 с, погода для `Замишево`.
+Тема — community-палитра `Rosey AMOLED` (`configs/home/.local/state/noctalia/community-palettes/Rosey%20AMOLED.json`), обои — стандартные из пакета Noctalia: `/usr/share/noctalia/assets/noctalia-wallpaper.png`. `install.sh` принудительно выставляет этот путь во всех секциях `[wallpaper.*]` после копирования конфигов. Блокировка через 600 с, выключение экрана через 660 с, погода для `Замишево`.
 
 Noctalia сама скачает код плагинов из git-источников при первом запуске после установки; настройки плагинов уже лежат в `settings.toml`.
 
@@ -255,7 +255,7 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 ## Важно
 
 - Скрипт копирует конфиги в `$HOME` с перезаписью существующих файлов.
-- Обои Noctalia — `Изображения/wallhaven-jxg9qw.jpg`, файл лежит в репозитории и копируется установщиком; в `settings.toml` путь `/home/h4ze404` автоматически заменяется на текущий `$HOME`. Погода настроена на `Замишево`, при необходимости поправь адрес под свою систему.
+- Обои Noctalia — стандартные, из пакета: `/usr/share/noctalia/assets/noctalia-wallpaper.png`, без пользовательских картинок. Установщик отдельно перезаписывает все `path = ...` в `[wallpaper.*]`, так что после `install.sh` обои всегда стандартные. Погода настроена на `Замишево`, при необходимости поправь адрес под свою систему.
 - Тема курсора `Bibata-Modern-Ice` ставится автоматически: `bibata-cursor-theme` есть в `packages/official.txt` и дополнительно проверяется в `install.sh`; имя курсора прописано в `hyprland.lua`, GTK 3/4 и `~/.icons/default/index.theme`.
 - Пакеты `cachyos-*`, `linux-cachyos`, `scx-*` и подобные ставятся из репозитория CachyOS; установщик добавляет его автоматически.
 - В `b4/b4.json` токен MCP заменён на `[redacted]` — это безопасно для публичного репозитория. Токен можно получить/создать заново в web UI b4.
