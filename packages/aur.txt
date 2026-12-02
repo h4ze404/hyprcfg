@@ -4,4 +4,3 @@ opencode-beta
 osu-lazer-bin
 tfm-bin
 xdg-desktop-portal-termfilechooser
-yay-debug
