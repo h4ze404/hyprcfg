@@ -152,9 +152,14 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 
 ## Файловый менеджер
 
-- `tfm` — файловый менеджер по умолчанию везде: `SUPER + E`, `inode/directory` в `mimeapps.list`, открытие папок из приложений.
-- `yazi` — только диалог выбора/отправки файла. `xdg-desktop-portal-termfilechooser` настроен на `yazi-wrapper.sh`, а `hyprland-portals.conf` направляет `FileChooser` в `termfilechooser`. `GTK_USE_PORTAL=1` и `QT_QPA_PLATFORMTHEME=xdgdesktopportal` заставляют Chrome, Telegram и другие приложения открывать файловый диалог через портал, то есть в `yazi`.
-- Thunar не используется и удалён из конфигов и списков пакетов.
+- `dolphin` — файловый менеджер по умолчанию везде: `SUPER + E`, `inode/directory` в `mimeapps.list`, открытие папок из приложений.
+- Тёмная тема Dolphin/Ark задаётся `ColorScheme=BreezeDark` в `kdeglobals` и `dolphinrc`. Сам цветовой схемы `BreezeDark.colors` кладётся в `~/.local/share/color-schemes/`, поэтому тёмный фон и белый текст не зависят от установленного `plasma-workspace`.
+- Файловые диалоги Chrome, Telegram и других GTK-приложений идут через портал: `hyprland-portals.conf` направляет `FileChooser` в GTK-портал, `GTK_USE_PORTAL=1`. `QT_QPA_PLATFORMTHEME=xdgdesktopportal` даёт тёмную палитру Qt/KDE-приложениям.
+- `tfm`, `yazi` и `xdg-desktop-portal-termfilechooser` удалены из конфигов и списков пакетов. Thunar не используется.
+
+## Текстовые файлы и Neovim
+
+`~/.config/nvim/init.lua` делает Neovim редактором для любых текстовых файлов: известные форматы получают встроенный `filetype` и подсветку, а файлы с неизвестным расширением или без него открываются как `text`. Бинарные файлы (с NUL-байтами) не трогаются. `~/.local/share/applications/nvim.desktop` запускает Neovim в `kitty`, а `mimeapps.list` назначает его по умолчанию для `text/plain` и большого набора текстовых MIME-типов.
 
 ## Горячие клавиши
 
@@ -167,7 +172,7 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 | `SUPER + Q` | Закрыть окно |
 | `SUPER + M` | Выйти из Hyprland (`hyprshutdown`, иначе `exit`) |
 | `SUPER + T` | Терминал `kitty` |
-| `SUPER + E` | Файловый менеджер `tfm` (по умолчанию везде, для вставки/отправки — yazi) |
+| `SUPER + E` | Файловый менеджер `dolphin` |
 | `SUPER + B` | Браузер `google-chrome-stable` |
 | `SUPER + A` | Развернуть плавающее окно на весь экран, оставив его плавающим; повтор — вернуть прежний размер |
 | `SUPER + W` | Включить/выключить плавающее состояние окна (toggle floating) |
@@ -204,7 +209,7 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 | `XF86AudioNext` / `Prev` | Следующий / предыдущий трек (резервный бинд; основное управление — Noctalia) |
 | `XF86AudioPlay` / `Pause` | Play/pause (резервный бинд; основное управление — Noctalia) |
 
-`brightnessctl`, `playerctl` и `hyprshutdown` **в списки не входят**: яркость и медиа обеспечивает Noctalia, а `SUPER + M` fallback-ится на `hyprctl`. Зато `curl` и `slurp` добавлены в `packages/official.txt`; для скриншота по `SUPER + SHIFT + S` при необходимости доставь `grim` и `wl-clipboard` (`screenshot.sh` сначала ищет локальные копии в `~/.local/bin`, потом пакеты в `PATH`). `xdg-user-dirs`, `xorg-xprop` и `zenity` приходят как зависимости; `brightnessctl`/`playerctl` при желании можно доставить вручную.
+`brightnessctl`, `playerctl` и `hyprshutdown` **в списки не входят**: яркость и медиа обеспечивает Noctalia, а `SUPER + M` fallback-ится на `hyprctl`. Зато `curl`, `slurp`, `grim` и `wl-clipboard` добавлены в `packages/official.txt`, поэтому скриншот по `SUPER + SHIFT + S` работает сразу (`screenshot.sh` сначала ищет локальные копии в `~/.local/bin`, потом пакеты в `PATH`). `xdg-user-dirs`, `xorg-xprop` и `zenity` приходят как зависимости; `brightnessctl`/`playerctl` при желании можно доставить вручную.
 
 ### Жесты
 

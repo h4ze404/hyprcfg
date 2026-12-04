@@ -350,6 +350,22 @@ set_kernel_param() {
   fi
 }
 
+# Старые версии установщика ошибочно дописывали в cmdline пакеты ядра:
+# key=linux-cachyos ... и GRUB_CMDLINE_LINUX*=linux-cachyos ...
+# Убираем этот мусор, если он остался с прошлых запусков.
+clean_legacy_kernel_params() {
+  local junk_re='(^|[[:space:]])(key|GRUB_CMDLINE_LINUX_DEFAULT|GRUB_CMDLINE_LINUX)=linux-cachyos'
+  local files=()
+  [[ -f /etc/kernel/cmdline ]] && files+=(/etc/kernel/cmdline)
+  [[ -f /etc/default/grub ]] && files+=(/etc/default/grub)
+  (( ${#files[@]} )) || return 0
+  grep -Eq "$junk_re" "${files[@]}" 2>/dev/null || return 0
+  say "Чистка старых параметров ядра"
+  set_kernel_param "key" ""
+  set_kernel_param "GRUB_CMDLINE_LINUX_DEFAULT" ""
+  set_kernel_param "GRUB_CMDLINE_LINUX" ""
+}
+
 GPU_PKGS=()
 case "$gpu" in
   nvidia)
@@ -362,10 +378,6 @@ esac
 
 
 if (( ${#GPU_PKGS[@]} )); then
-
-  set_kernel_param "key" "linux-cachyos linux-cachyos-headers"
-  set_kernel_param "GRUB_CMDLINE_LINUX_DEFAULT" "linux-cachyos linux-cachyos-headers"
-  set_kernel_param "GRUB_CMDLINE_LINUX" "linux-cachyos linux-cachyos-headers"
   say "Драйвер для $gpu"
   try sudo pacman -S --needed --noconfirm "${GPU_PKGS[@]}"
 fi
@@ -410,11 +422,15 @@ if [[ $gpu == nvidia || $gpu == amd ]]; then
   fi
 fi
 
+clean_legacy_kernel_params
+
 if (( MKINITCPIO_OK )); then
   say "Обновление загрузчика"
   if command -v grub-mkconfig >/dev/null 2>&1; then
     try sudo grub-mkconfig -o /boot/grub/grub.cfg
-  elif command -v bootctl >/dev/null 2>&1 && bootctl status 2>/dev/null | grep -qi 'systemd-boot'; then
+  elif command -v bootctl >/dev/null 2>&1 && [[ -d /sys/firmware/efi ]]; then
+    # bootctl status требует root (на /boot часто 700), поэтому проверяем EFI,
+    # а не вывод bootctl от обычного пользователя.
     try sudo bootctl update
     warn "Проверь /boot/loader/entries: для linux-cachyos может понадобиться отдельный пункт."
   elif command -v limine >/dev/null 2>&1; then
@@ -466,8 +482,14 @@ if command -v systemctl >/dev/null 2>&1; then
   sudo systemctl enable --now power-profiles-daemon.service 2>/dev/null || true
 fi
 if command -v powerprofilesctl >/dev/null 2>&1; then
-  powerprofilesctl set performance 2>/dev/null ||
+  # Сервис только что запущен и может ещё не отвечать по D-Bus — даём ему время.
+  for _ in 1 2 3 4 5; do
+    powerprofilesctl set performance 2>/dev/null && break
+    sleep 1
+  done
+  if [[ "$(powerprofilesctl get 2>/dev/null)" != "performance" ]]; then
     warn "Не удалось выставить performance — проверь power-profiles-daemon"
+  fi
 fi
 
 say "Пользовательские сервисы"

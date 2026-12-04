@@ -10,6 +10,7 @@ btrfs-progs
 cachyos-keyring
 cachyos-mirrorlist
 discord
+dolphin
 easyeffects
 efibootmgr
 fastfetch
@@ -19,6 +20,7 @@ fwupd
 gamemode
 gnome-disk-utility
 gpu-screen-recorder
+grim
 gst-plugin-pipewire
 hyprland
 hyprpolkitagent
@@ -72,10 +74,10 @@ unrar
 uwsm
 wev
 wireplumber
+wl-clipboard
 wpa_supplicant
 wtype
 xdg-desktop-portal-hyprland
 yay
-yazi
 yt-dlp
 zram-generator

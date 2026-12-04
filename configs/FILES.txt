@@ -23,6 +23,7 @@ configs/.config/ktrashrc
 configs/.config/mimeapps.list
 configs/.config/noctalia/config.toml
 configs/.config/noctalia/notifications.toml
+configs/.config/nvim/init.lua
 configs/.config/opencode/cli.json
 configs/.config/opencode/opencode.json
 configs/.config/QtProject.conf
@@ -31,12 +32,10 @@ configs/.config/systemd/user/discord-openh264.timer
 configs/.config/systemd/user/hyprcfg-discord-fix.service
 configs/.config/systemd/user/hyprcfg-discord-fix.timer
 configs/.config/systemd/user/vault-volume-lock.service
-configs/.config/tfm/config.toml
 configs/.config/trashrc
 configs/.config/user-dirs.dirs
 configs/.config/user-dirs.locale
 configs/.config/xdg-desktop-portal/hyprland-portals.conf
-configs/.config/xdg-desktop-portal-termfilechooser/config
 configs/FILES.txt
 configs/home/.bash_logout
 configs/home/.bash_profile
@@ -49,6 +48,8 @@ configs/home/.local/bin/hyprcfg-discord-fix
 configs/home/.local/bin/screenshot.sh
 configs/home/.local/bin/set-xcursor-xresources.sh
 configs/home/.local/bin/vault-volume-lock
+configs/home/.local/share/applications/nvim.desktop
+configs/home/.local/share/color-schemes/BreezeDark.colors
 configs/home/.local/state/noctalia/community-palettes/.catalog/palettes.json
 configs/home/.local/state/noctalia/community-palettes/Rosey%20AMOLED.json
 configs/home/.local/state/noctalia/settings.toml
