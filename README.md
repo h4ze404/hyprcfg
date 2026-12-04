@@ -91,10 +91,10 @@ B4_VERSION=v1.93.0 ./install.sh
 
 - `h4ze404/gamemode` — плитка Gamemode в Control Center, переключает `general.allow_tearing` в Hyprland;
 - `dotnetrob/cat` — виджет `cat` в верхней панели (показывает загрузку CPU);
-- `noctalia/screen_recorder` — запись экрана и replay-буфер (`SUPER + R`), настройки: 1920×1080, 120 fps, CFR, звук `both`, replay 120 с на диск;
+- `noctalia/screen_recorder` — запись экрана и replay-буфер (`SUPER + SHIFT + R`), настройки: 1920×1080, 120 fps, CFR, звук `both`, replay 120 с на диск; в баре у часов — индикатор записи (скрывается когда запись не идёт).
 - `noctalia/wallhaven` — панель и шорткат выбора обоев Wallhaven.
 
-Панель: `start = workspaces, cat, ram`; `center = audio_visualizer, clock, audio_visualizer`; `end = media, tray, notifications, volume, brightness, battery, keyboard_layout, session`.
+Панель: `start = workspaces, cat, ram`; `center = audio_visualizer, screen_recorder, clock, audio_visualizer`; `end = media, tray, notifications, volume, brightness, battery, keyboard_layout, session`.
 
 Control Center: скрыты вкладки `monitor`, `power`, `network`, `bluetooth`; шорткаты — `nightlight`, `h4ze404/gamemode:toggle`, `wallpaper`, `noctalia/wallhaven:shortcut`, `noctalia/screen_recorder:toggle`.
 
@@ -189,7 +189,7 @@ GPU определяется по `/sys/class/drm/card*/device/vendor` (с за�
 | `SUPER + C` | Scratchpad: выглянуть в специальный workspace `magic` |
 | `SUPER + SHIFT + C` | `~/.local/bin/hidden-desktop.py` (спрятать/вернуть окно под курсором) |
 | `SUPER + SHIFT + S` | Скриншот области: сохранить в `~/Изображения/Screenshots` и скопировать в буфер |
-| `SUPER + R` | Noctalia: начать/остановить запись экрана (screen recorder) |
+| `SUPER + SHIFT + R` | Noctalia: начать/остановить запись экрана (screen recorder) |
 | `SUPER + Space` | Noctalia: открыть/закрыть лаунчер |
 | `SUPER + X` | Noctalia: панель `Control Center → System` (CPU/RAM и т.д.) |
 | `SUPER + V` | Noctalia: история буфера обмена |

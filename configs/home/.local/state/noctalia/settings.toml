@@ -1,7 +1,7 @@
 config_version = 20
 
 [bar.default]
-center = [ "audio_visualizer", "clock", "audio_visualizer" ]
+center = [ "audio_visualizer", "screen_recorder", "clock", "audio_visualizer" ]
 end = [ "media", "tray", "notifications", "volume", "brightness", "battery", "keyboard_layout", "session" ]
 start = [ "workspaces", "cat", "ram" ]
 
@@ -146,6 +146,7 @@ resolution = "1920x1080"
 restore_portal = true
 video_qp = 10
 video_source = "focused"
+hide_inactive = true
 
 [plugins]
 enabled = [ "h4ze404/gamemode", "dotnetrob/cat", "noctalia/screen_recorder", "noctalia/wallhaven" ]
@@ -211,3 +212,6 @@ rotate_album_art = true
 
 [widget.ram]
 label_show_units = false
+
+[widget.screen_recorder]
+type = "noctalia/screen_recorder:recorder"
