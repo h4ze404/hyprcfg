@@ -145,10 +145,10 @@ replay_storage = "disk"
 resolution = "1920x1080"
 restore_portal = true
 video_qp = 10
-video_source = "monitor"
+video_source = "focused"
 
 [plugins]
-enabled = [ "h4ze404/gamemode", "cat", "noctalia/screen_recorder", "noctalia/wallhaven" ]
+enabled = [ "h4ze404/gamemode", "dotnetrob/cat", "noctalia/screen_recorder", "noctalia/wallhaven" ]
 
     [[plugins.source]]
     kind = "git"
@@ -204,7 +204,7 @@ width = 356
 
 [widget.cat]
 show_cpu_percent = true
-type = "cat:cat"
+type = "dotnetrob/cat:cat"
 
 [widget.media]
 rotate_album_art = true
