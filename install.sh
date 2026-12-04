@@ -549,6 +549,13 @@ else
   sudo /etc/init.d/b4 restart 2>/dev/null || true
 fi
 
+say "Автоматический ребут системы"
+if (( ${#ERRORS[@]} == 0 )); then
+  try sudo reboot
+else
+  warn "Установка завершилась с ошибками — ребут не выполняется."
+fi
+
 say "Готово"
 if (( ${#ERRORS[@]} )); then
   printf '\nУстановка завершилась с ошибками (%d):\n' "${#ERRORS[@]}" >&2

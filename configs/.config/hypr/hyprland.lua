@@ -379,10 +379,8 @@ hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
 -- Screen Recorder (Noctalia plugin)
--- Win + R: начать / остановить обычную запись экрана
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("noctalia msg plugin noctalia/screen_recorder:service all toggle"))
-
--- Win + Shift + R: освобождено (ранее был буфер повтора, теперь свободно)
+-- Win + Shift + R: начать / остановить запись экрана
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("noctalia msg plugin noctalia/screen_recorder:service all toggle"))
 
 
 --------------------------------
