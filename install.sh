@@ -160,6 +160,17 @@ say "Ядро и заголовки"
 try sudo pacman -S --needed --noconfirm \
   linux-cachyos linux-cachyos-headers
 
+# CachyOS — ядро по умолчанию: собираем UKI из linux-cachyos и ставим default'ным.
+if pacman -Q linux-cachyos >/dev/null 2>&1; then
+  try sudo bash -c 'sed -i "s|^#default_uki=\"/efi/EFI/Linux/arch-linux-cachyos.efi\"|default_uki=\"/boot/EFI/Linux/arch-linux-cachyos.efi\"|" /etc/mkinitcpio.d/linux-cachyos.preset'
+  try sudo mkinitcpio -p linux-cachyos
+  if command -v bootctl >/dev/null 2>&1 && [[ -d /sys/firmware/efi ]]; then
+    if try sudo bash -c 'bootctl list | grep -q "arch-linux-cachyos"'; then
+      try sudo bootctl set-default arch-linux-cachyos.efi
+    fi
+  fi
+fi
+
 say "Установка пакетов"
 mapfile -t OFFICIAL_PKGS < <(read_pkgs "$REPO_DIR/packages/official.txt")
 mapfile -t AUR_PKGS < <(read_pkgs "$REPO_DIR/packages/aur.txt")
