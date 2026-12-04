@@ -85,3 +85,5 @@ xdg-desktop-portal-hyprland
 yay
 yt-dlp
 zram-generator
+shelly
+shelly-flatpak-backend

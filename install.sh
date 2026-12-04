@@ -115,6 +115,9 @@ try sudo pacman -Sy
 # Используем pacman из CachyOS (оптимизированная сборка).
 try sudo pacman -S --needed --noconfirm cachyos/pacman
 
+# Shelly — менеджер пакетов из CachyOS.
+try sudo pacman -S --needed --noconfirm cachyos/shelly cachyos/shelly-flatpak-backend
+
 # linux-cachyos-headers требует pahole>=1:1.32-2, а в extra может лежать старый
 # 1:1.32-1. Ставим/обновляем pahole из CachyOS до основной транзакции пакетов.
 if pacman -Si cachyos/pahole >/dev/null 2>&1; then
@@ -515,6 +518,8 @@ if command -v systemctl >/dev/null 2>&1; then
       warn "Не удалось включить discord-openh264.timer"
     systemctl --user enable --now gamemoded.service 2>/dev/null ||
       warn "Не удалось включить gamemoded.service"
+    systemctl --user enable --now shelly-notifications.service 2>/dev/null ||
+      warn "Не удалось включить shelly-notifications.service"
   else
     warn "Нет user-сессии systemd — включи сервисы вручную после входа."
   fi
