@@ -58,3 +58,5 @@ configs/home/.profile
 configs/home/.xsettingsd
 system/hosts
 system/scx_loader.toml
+configs/.config/shelly/config.json
+configs/.config/shelly/settings.json
