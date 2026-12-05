@@ -181,7 +181,6 @@ size = 24
 "Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
 "Mod+Escape" = { action = "spawn kitty -e btop", repeat = false }
 "Mod+Tab" = "overview-toggle"
-"Mod+Slash" = "cheatsheet-toggle"
 "Mod+F1" = "cheatsheet-toggle"
 
 
