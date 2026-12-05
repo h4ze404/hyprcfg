@@ -61,8 +61,9 @@ B4_VERSION=v1.93.0 ./install.sh
 │   │   ├── shelly/...
 │   │   └── ...
 │   └── home/            # файлы в $HOME (.bashrc, .local/bin, noctalia state, ...)
+├── b4/
+│   └── b4.json
 └── system/
-    ├── b4
     ├── hosts
     └── scx_loader.toml
 ```
@@ -121,7 +122,7 @@ Control Center: скрыты вкладки `monitor`, `power`, `network`, `blue
 
 ## b4
 
-- Конфиг: `/etc/b4/b4.config.json` (устанавливается в `install.sh`)
+- Конфиг репо: `b4/b4.json` → устанавливается в `/etc/b4/b4.json`
 - Кастомный DNS в конфиге b4: `127.0.0.1:5353`
 - `b4.service` запускается после `dnscrypt-proxy.socket` и `network-online.target`
 - Системный резолв: `systemd-resolved` на `127.0.0.53`

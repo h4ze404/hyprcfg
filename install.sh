@@ -170,7 +170,7 @@ if pacman -Q linux-cachyos >/dev/null 2>&1; then
   try sudo bash -c 'sed -i "s|^#default_uki=\"/efi/EFI/Linux/arch-linux-cachyos.efi\"|default_uki=\"/boot/EFI/Linux/arch-linux-cachyos.efi\"|" /etc/mkinitcpio.d/linux-cachyos.preset'
   try sudo mkinitcpio -p linux-cachyos
   if command -v bootctl >/dev/null 2>&1 && [[ -d /sys/firmware/efi ]]; then
-    if try sudo bash -c 'bootctl list | grep -q "arch-linux-cachyos"'; then
+    if sudo bash -c 'bootctl list | grep -q "arch-linux-cachyos"'; then
       try sudo bootctl set-default arch-linux-cachyos.efi
     fi
   fi
@@ -429,6 +429,8 @@ else
   warn "Не удалось определить GPU — MODULES и cmdline не трогаются."
 fi
 
+clean_legacy_kernel_params
+
 MKINITCPIO_OK=1
 if [[ $gpu == nvidia || $gpu == amd ]]; then
   say "Пересборка initramfs"
@@ -437,8 +439,6 @@ if [[ $gpu == nvidia || $gpu == amd ]]; then
     fail "mkinitcpio -P завершился с ошибкой — загрузчик не обновляю, сначала исправь DKMS/headers"
   fi
 fi
-
-clean_legacy_kernel_params
 
 if (( MKINITCPIO_OK )); then
   say "Обновление загрузчика"
