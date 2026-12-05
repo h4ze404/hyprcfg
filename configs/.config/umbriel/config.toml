@@ -269,7 +269,7 @@ size = 24
 # Window rules
 # XDG portals — плавающие, компактные, по центру.
 [[window_rule]]
-match = { app_id = ["xdg-desktop-portal-gtk", "xdg-desktop-portal-kde", "xdg-desktop-portal-gnome", "xdg-desktop-portal-wlr", "xdg-desktop-portal-umbriel", "org.freedesktop.impl.portal.desktop.kde"] }
+match = { app_id = ["xdg-desktop-portal-gtk", "xdg-desktop-portal-kde", "xdg-desktop-portal-gnome", "xdg-desktop-portal-wlr", "xdg-desktop-portal-umbriel", "org.freedesktop.impl.portal.desktop.kde", "dev.noctalia.UmbrielSharePicker"] }
 default_floating = true
 default_floating_size = { width = 0.45, height = 0.55 }
 default_position = { anchor = "center", x = 0, y = 0 }
