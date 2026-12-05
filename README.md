@@ -117,7 +117,7 @@ Control Center: скрыты вкладки `monitor`, `power`, `network`, `blue
 | `SUPER + V` | Noctalia clipboard history |
 | `SUPER + Escape` | `btop` |
 | `SUPER + Tab` | Overview (обзор рабочих столов/окон) |
-| `SUPER + /` | Показать все хоткеи (cheatsheet) |
+| `SUPER + F1` | Показать все хоткеи (cheatsheet) |
 | `SUPER + колесо` | Скролл ленты колонок |
 | `XF86*` | Громкость/яркость/медиа (wpctl/brightnessctl/playerctl) |
 
