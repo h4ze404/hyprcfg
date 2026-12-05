@@ -3,6 +3,7 @@ set -euo pipefail
 
 REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 B4_VERSION="${B4_VERSION:-v1.93.0}"
+B4_INSTALL_URL="${B4_INSTALL_URL:-https://raw.githubusercontent.com/DanielLavrushin/b4/main/install.sh}"
 LY_TTY="${LY_TTY:-tty2}"
 HOSTS_BEGIN="# >>> hyprcfg custom hosts >>>"
 HOSTS_END="# <<< hyprcfg custom hosts <<<"
@@ -72,16 +73,35 @@ install_configs() {
   # перезаписываем path во всех секциях [wallpaper.*].
   local noctalia_settings="$HOME/.local/state/noctalia/settings.toml"
   if [[ -f "$noctalia_settings" ]]; then
-    sed -i -E 's#^path = ".*"$#path = "/usr/share/noctalia/assets/noctalia-wallpaper.png"#' \
-      "$noctalia_settings" || return 1
+    local settings_tmp
+    settings_tmp="$(mktemp)"
+    if awk '
+      /^\[/ { section = $0 }
+      section ~ /^\[wallpaper/ && /^path = "/ {
+        print "path = \"/usr/share/noctalia/assets/noctalia-wallpaper.png\""
+        next
+      }
+      { print }
+    ' "$noctalia_settings" > "$settings_tmp" && [[ -s "$settings_tmp" ]]; then
+      cat "$settings_tmp" > "$noctalia_settings"
+    else
+      rm -f "$settings_tmp"
+      return 1
+    fi
+    rm -f "$settings_tmp"
   fi
 
   # GitHub Web UI загружает файлы без executable-бита — выставляем его сами.
-  chmod +x \
+  local script
+  for script in \
     "$HOME/.local/bin/hyprcfg-discord-fix" \
     "$HOME/.local/bin/screenshot.sh" \
     "$HOME/.local/bin/set-xcursor-xresources.sh" \
-    "$HOME/.local/bin/vault-volume-lock"
+    "$HOME/.local/bin/vault-volume-lock"; do
+    if [[ -f "$script" ]]; then
+      chmod +x "$script"
+    fi
+  done
 }
 try install_configs
 if [[ ! -f "$HOME/.config/umbriel/config.toml" ]]; then
@@ -109,7 +129,7 @@ if ! pacman-key --list-keys 2>/dev/null | grep -q 'CachyOS <admin@cachyos.org>';
   fi
   try sudo pacman-key --lsign-key 882DCFE48E2051D48E2562ABF3B607488DB35A47
 fi
-try sudo pacman -Sy
+try sudo pacman -Syu --noconfirm
 
 # Используем pacman из CachyOS (оптимизированная сборка).
 try sudo pacman -S --needed --noconfirm cachyos/pacman
@@ -167,7 +187,19 @@ try sudo pacman -S --needed --noconfirm \
 
 # CachyOS — ядро по умолчанию: собираем UKI из linux-cachyos и ставим default'ным.
 if pacman -Q linux-cachyos >/dev/null 2>&1; then
-  try sudo bash -c 'sed -i "s|^#default_uki=\"/efi/EFI/Linux/arch-linux-cachyos.efi\"|default_uki=\"/boot/EFI/Linux/arch-linux-cachyos.efi\"|" /etc/mkinitcpio.d/linux-cachyos.preset'
+  cachy_preset=/etc/mkinitcpio.d/linux-cachyos.preset
+  if [[ ! -f "$cachy_preset" ]] && [[ -f /usr/share/mkinitcpio/hook.preset ]]; then
+    preset_tmp="$(mktemp)"
+    sed 's|%PKGBASE%|linux-cachyos|g' /usr/share/mkinitcpio/hook.preset > "$preset_tmp"
+    try sudo install -Dm644 "$preset_tmp" "$cachy_preset"
+    rm -f "$preset_tmp"
+  fi
+  esp="/boot"
+  if command -v bootctl >/dev/null 2>&1 && [[ -d /sys/firmware/efi ]]; then
+    esp="$(sudo bootctl --print-esp-path 2>/dev/null || echo /boot)"
+    [[ -n "$esp" ]] || esp=/boot
+  fi
+  try sudo sed -i -E "s|^#?default_uki=.*|default_uki=\"${esp}/EFI/Linux/arch-linux-cachyos.efi\"|" "$cachy_preset"
   try sudo mkinitcpio -p linux-cachyos
   if command -v bootctl >/dev/null 2>&1 && [[ -d /sys/firmware/efi ]]; then
     if sudo bash -c 'bootctl list | grep -q "arch-linux-cachyos"'; then
@@ -264,6 +296,10 @@ read_mkinitcpio_modules() {
 
 write_mkinitcpio_modules() {
   local conf=/etc/mkinitcpio.conf
+  if [[ ! -f "$conf" ]]; then
+    fail "Не найден $conf"
+    return 1
+  fi
   if grep -q '^MODULES=' "$conf"; then
     sudo sed -i -E "s|^MODULES=.*|MODULES=($1)|" "$conf"
   else
@@ -371,12 +407,22 @@ set_kernel_param() {
 # Убираем этот мусор, если он остался с прошлых запусков.
 clean_legacy_kernel_params() {
   local junk_re='(^|[[:space:]])(key|GRUB_CMDLINE_LINUX_DEFAULT|GRUB_CMDLINE_LINUX)=linux-cachyos'
-  local files=()
+  local files=() tmp
   [[ -f /etc/kernel/cmdline ]] && files+=(/etc/kernel/cmdline)
   [[ -f /etc/default/grub ]] && files+=(/etc/default/grub)
   (( ${#files[@]} )) || return 0
   grep -Eq "$junk_re" "${files[@]}" 2>/dev/null || return 0
   say "Чистка старых параметров ядра"
+  if [[ -f /etc/default/grub ]]; then
+    tmp="$(mktemp)"
+    if awk '!/^[[:space:]]*(GRUB_CMDLINE_LINUX_DEFAULT|GRUB_CMDLINE_LINUX)="?linux-cachyos"?[[:space:]]*$/' \
+      /etc/default/grub > "$tmp" && sudo install -m 644 "$tmp" /etc/default/grub; then
+      :
+    else
+      fail "Не удалось очистить дубликаты в /etc/default/grub"
+    fi
+    rm -f "$tmp"
+  fi
   set_kernel_param "key" ""
   set_kernel_param "GRUB_CMDLINE_LINUX_DEFAULT" ""
   set_kernel_param "GRUB_CMDLINE_LINUX" ""
@@ -442,9 +488,10 @@ fi
 
 if (( MKINITCPIO_OK )); then
   say "Обновление загрузчика"
-  if command -v grub-mkconfig >/dev/null 2>&1; then
+  if sudo test -f /boot/grub/grub.cfg && command -v grub-mkconfig >/dev/null 2>&1; then
     try sudo grub-mkconfig -o /boot/grub/grub.cfg
-  elif command -v bootctl >/dev/null 2>&1 && [[ -d /sys/firmware/efi ]]; then
+  elif command -v bootctl >/dev/null 2>&1 && [[ -d /sys/firmware/efi ]] &&
+    sudo bootctl is-installed >/dev/null 2>&1; then
     # bootctl status требует root (на /boot часто 700), поэтому проверяем EFI,
     # а не вывод bootctl от обычного пользователя.
     try sudo bootctl update
@@ -459,9 +506,10 @@ else
 fi
 
 say "Кастомные записи /etc/hosts"
-if [[ -f "$REPO_DIR/system/hosts" ]]; then
+if [[ -s "$REPO_DIR/system/hosts" ]]; then
   hosts_tmp="$(mktemp)"
-  awk -v begin="$HOSTS_BEGIN" -v end="$HOSTS_END" '
+  hosts_new="$(mktemp)"
+  if awk -v begin="$HOSTS_BEGIN" -v end="$HOSTS_END" '
     NR == FNR {
       if ($0 !~ /^[[:space:]]*$/ && $0 !~ /^[[:space:]]*#/) custom[$0] = 1
       next
@@ -469,16 +517,22 @@ if [[ -f "$REPO_DIR/system/hosts" ]]; then
     $0 == begin { skip = 1; next }
     $0 == end   { skip = 0; next }
     !skip && !($0 in custom) { print }
-  ' "$REPO_DIR/system/hosts" /etc/hosts > "$hosts_tmp"
-  if ! {
-    cat "$hosts_tmp"
-    printf '\n%s\n' "$HOSTS_BEGIN"
-    cat "$REPO_DIR/system/hosts"
-    printf '%s\n' "$HOSTS_END"
-  } | sudo tee /etc/hosts >/dev/null; then
-    fail "Не удалось обновить /etc/hosts"
+  ' "$REPO_DIR/system/hosts" /etc/hosts > "$hosts_tmp"; then
+    {
+      cat "$hosts_tmp"
+      printf '\n%s\n' "$HOSTS_BEGIN"
+      awk 1 "$REPO_DIR/system/hosts"
+      printf '%s\n' "$HOSTS_END"
+    } > "$hosts_new"
+    if [[ -s "$hosts_new" ]] && grep -q '^127\.0\.0\.1[[:space:]]*localhost' "$hosts_new"; then
+      try sudo install -m 644 "$hosts_new" /etc/hosts
+    else
+      fail "Не удалось подготовить новый /etc/hosts (проверь system/hosts и /etc/hosts)"
+    fi
+  else
+    fail "Не удалось прочитать /etc/hosts"
   fi
-  rm -f "$hosts_tmp"
+  rm -f "$hosts_tmp" "$hosts_new"
 fi
 
 say "Плагины Noctalia"
@@ -530,8 +584,9 @@ if command -v fish >/dev/null 2>&1; then
   if ! grep -qx "$fish_path" /etc/shells 2>/dev/null; then
     echo "$fish_path" | sudo tee -a /etc/shells >/dev/null || warn "Не удалось добавить fish в /etc/shells"
   fi
-  if [[ "$(getent passwd "$USER" | cut -d: -f7)" != "$fish_path" ]]; then
-    try sudo chsh -s "$fish_path" "$USER"
+  current_user="$(id -un)"
+  if [[ "$(getent passwd "$current_user" | cut -d: -f7)" != "$fish_path" ]]; then
+    try sudo chsh -s "$fish_path" "$current_user"
   else
     echo "fish уже shell по умолчанию"
   fi
@@ -542,6 +597,10 @@ fi
 say "Baloo: отключаю (ломает Dolphin вне Plasma)"
 if command -v balooctl6 >/dev/null 2>&1; then
   balooctl6 disable >/dev/null 2>&1 || true
+fi
+if command -v systemctl >/dev/null 2>&1 &&
+  systemctl --user cat kde-baloo.service >/dev/null 2>&1; then
+  systemctl --user mask kde-baloo.service >/dev/null 2>&1 || true
 fi
 
 say "Discord: фикс OpenH264"
@@ -560,7 +619,7 @@ say "Установка b4 ${B4_VERSION}"
 # и качает базы из тех же источников, что прописаны в конфиге. Никаких вопросов.
 try sudo mkdir -p /etc/b4
 try sudo install -m 600 "$REPO_DIR/b4/b4.json" /etc/b4/b4.json
-if ! curl -fsSL https://raw.githubusercontent.com/DanielLavrushin/b4/main/install.sh |
+if ! curl -fsSL "$B4_INSTALL_URL" |
   sudo sh -s -- --quiet "$B4_VERSION"; then
   fail "Установщик b4 завершился с ошибкой"
 fi
@@ -578,7 +637,11 @@ fi
 
 say "Автоматический ребут системы"
 if (( ${#ERRORS[@]} == 0 )); then
-  try sudo reboot
+  if [[ "${HYPRCFG_NO_REBOOT:-0}" == 1 ]]; then
+    say "HYPRCFG_NO_REBOOT=1 — ребут пропущен."
+  else
+    try sudo reboot
+  fi
 else
   warn "Установка завершилась с ошибками — ребут не выполняется."
 fi

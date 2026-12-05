@@ -17,7 +17,7 @@
 4. Ставит `cachyos/pacman`, `cachyos/pahole`, ядро `linux-cachyos` + headers, собирает UKI и делает CachyOS ядром по умолчанию (bootctl).
 5. Ставит пакеты из `packages/official.txt` и AUR-пакеты из `packages/aur.txt` (через `yay`).
 6. Включает `ly@tty2`, `scx_loader` (bpfland, Gaming), `power-profiles-daemon` (performance), пользовательские сервисы.
-7. Устанавливает/обновляет `b4` (файл `system/b4`).
+7. Устанавливает/обновляет `b4` (конфиг `b4/b4.json`).
 8. Применяет системные настройки из `system/` (hosts, scx_loader.toml).
 9. Делает авто-ребут при успешной установке.
 
@@ -41,6 +41,12 @@ B4_INSTALL_URL='https://.../install.sh' ./install.sh
 
 ```bash
 B4_VERSION=v1.93.0 ./install.sh
+```
+
+Не перезагружать систему после успешной установки:
+
+```bash
+HYPRCFG_NO_REBOOT=1 ./install.sh
 ```
 
 ## Структура
