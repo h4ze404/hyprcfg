@@ -182,7 +182,6 @@ size = 24
 "Mod+Escape" = { action = "spawn kitty -e btop", repeat = false }
 "Mod+Tab" = "overview-toggle"
 "Mod+Slash" = "cheatsheet-toggle"
-"Mod+Period" = "cheatsheet-toggle"
 
 
 # Фокус мониторов (быстрое переключение на второй монитор)
