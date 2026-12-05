@@ -265,3 +265,11 @@ size = 24
 
 # Hyprland: fix-xwayland-drags (no_focus для пустых XWayland floating окон).
 # В Umbriel отдельного правила no_focus нет; оставлено как заметка.
+
+# ==============================================================================
+# Window rules
+# XDG portals — плавающие и компактные.
+[[window_rule]]
+match = { app_id = ["xdg-desktop-portal-gtk", "xdg-desktop-portal-kde", "xdg-desktop-portal-gnome", "xdg-desktop-portal-wlr"] }
+default_floating = true
+default_floating_size = { width = 0.45, height = 0.55 }
