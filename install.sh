@@ -524,6 +524,21 @@ if command -v systemctl >/dev/null 2>&1; then
   fi
 fi
 
+say "Shell по умолчанию: fish"
+if command -v fish >/dev/null 2>&1; then
+  fish_path="$(command -v fish)"
+  if ! grep -qx "$fish_path" /etc/shells 2>/dev/null; then
+    echo "$fish_path" | sudo tee -a /etc/shells >/dev/null || warn "Не удалось добавить fish в /etc/shells"
+  fi
+  if [[ "$(getent passwd "$USER" | cut -d: -f7)" != "$fish_path" ]]; then
+    try sudo chsh -s "$fish_path" "$USER"
+  else
+    echo "fish уже shell по умолчанию"
+  fi
+else
+  warn "fish не установлен — shell по умолчанию не изменён"
+fi
+
 say "Discord: фикс OpenH264"
 if command -v systemctl >/dev/null 2>&1; then
   systemctl --user enable --now hyprcfg-discord-fix.timer 2>/dev/null ||
