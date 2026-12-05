@@ -177,6 +177,12 @@ size = 24
 "Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
 "Mod+Escape" = { action = "spawn kitty -e btop", repeat = false }
 
+
+# Фокус мониторов (быстрое переключение на второй монитор)
+"Mod+O" = "output-focus-next"
+"Mod+Shift+O" = "window-move-to-output-next"
+"Mod+Ctrl+Left" = "output-focus-left"
+"Mod+Ctrl+Right" = "output-focus-right"
 # Фокус (стрелки)
 "Mod+Left" = "window-focus-left"
 "Mod+Right" = "window-focus-right"
