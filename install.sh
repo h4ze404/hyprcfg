@@ -539,6 +539,11 @@ else
   warn "fish не установлен — shell по умолчанию не изменён"
 fi
 
+say "Baloo: отключаю (ломает Dolphin вне Plasma)"
+if command -v balooctl6 >/dev/null 2>&1; then
+  balooctl6 disable >/dev/null 2>&1 || true
+fi
+
 say "Discord: фикс OpenH264"
 if command -v systemctl >/dev/null 2>&1; then
   systemctl --user enable --now hyprcfg-discord-fix.timer 2>/dev/null ||
