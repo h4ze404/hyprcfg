@@ -49,6 +49,7 @@ configs/home/.local/bin/set-xcursor-xresources.sh
 configs/home/.local/bin/vault-volume-lock
 configs/home/.local/share/applications/nvim.desktop
 configs/home/.local/share/color-schemes/BreezeDark.colors
+configs/home/.local/share/wallpapers/wallhaven-8373kj.png
 configs/home/.local/state/noctalia/community-palettes/.catalog/palettes.json
 configs/home/.local/state/noctalia/community-palettes/Rosey%20AMOLED.json
 configs/home/.local/state/noctalia/settings.toml

@@ -69,16 +69,17 @@ install_configs() {
     "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/state" \
     "$HOME/.bashrc" "$HOME/.profile" 2>/dev/null || true)
 
-  # Обои при установке всегда стандартные, из пакета Noctalia:
-  # перезаписываем path во всех секциях [wallpaper.*].
+  # Обои при установке — из репозитория, копируются в ~/.local/share/wallpapers.
+  # Перезаписываем path во всех секциях [wallpaper.*].
   local noctalia_settings="$HOME/.local/state/noctalia/settings.toml"
+  local wallpaper_path="$HOME/.local/share/wallpapers/wallhaven-8373kj.png"
   if [[ -f "$noctalia_settings" ]]; then
     local settings_tmp
     settings_tmp="$(mktemp)"
-    if awk '
+    if awk -v wallpaper="$wallpaper_path" '
       /^\[/ { section = $0 }
       section ~ /^\[wallpaper/ && /^path = "/ {
-        print "path = \"/usr/share/noctalia/assets/noctalia-wallpaper.png\""
+        print "path = \"" wallpaper "\""
         next
       }
       { print }

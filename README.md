@@ -66,7 +66,7 @@ HYPRCFG_NO_REBOOT=1 ./install.sh
 │   │   ├── noctalia/...
 │   │   ├── shelly/...
 │   │   └── ...
-│   └── home/            # файлы в $HOME (.bashrc, .local/bin, noctalia state, ...)
+│   └── home/            # файлы в $HOME (.bashrc, .local/bin, .local/share/wallpapers, noctalia state, ...)
 ├── b4/
 │   └── b4.json
 └── system/
@@ -84,6 +84,8 @@ HYPRCFG_NO_REBOOT=1 ./install.sh
 - Автозапуск: xsettingsd, cursor fix, noctalia, easyeffects, discord, steam, Telegram, shelly-ui.
 
 ## Noctalia
+
+Обои: `configs/home/.local/share/wallpapers/wallhaven-8373kj.png` устанавливаются в `~/.local/share/wallpapers/` и прописываются во всех секциях `[wallpaper.*]`.
 
 Включённые плагины:
 
