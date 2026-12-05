@@ -1,6 +1,7 @@
 configs/.config/arkrc
 configs/.config/autostart/com.github.wwmm.easyeffects.desktop
 configs/.config/browse/settings.json
+configs/.config/btop/btop.conf
 configs/.config/btop/themes/noctalia.theme
 configs/.config/cava/themes/noctalia
 configs/.config/dolphinrc
