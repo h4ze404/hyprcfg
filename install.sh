@@ -54,7 +54,7 @@ if ! command -v curl >/dev/null 2>&1; then
 fi
 
 # Конфиги копируем в самом начале: даже если пакеты или драйверы упадут,
-# dotfiles и настройки Hyprland уже будут на месте.
+# dotfiles и настройки Umbriel уже будут на месте.
 say "Копирование конфигов"
 install_configs() {
   mkdir -p "$HOME/.config" "$HOME/.local/bin"
@@ -78,15 +78,14 @@ install_configs() {
 
   # GitHub Web UI загружает файлы без executable-бита — выставляем его сами.
   chmod +x \
-    "$HOME/.local/bin/hidden-desktop.py" \
     "$HOME/.local/bin/hyprcfg-discord-fix" \
     "$HOME/.local/bin/screenshot.sh" \
     "$HOME/.local/bin/set-xcursor-xresources.sh" \
     "$HOME/.local/bin/vault-volume-lock"
 }
 try install_configs
-if [[ ! -f "$HOME/.config/hypr/hyprland.lua" ]]; then
-  fail "Конфиг Hyprland не скопирован: $HOME/.config/hypr/hyprland.lua"
+if [[ ! -f "$HOME/.config/umbriel/config.toml" ]]; then
+  fail "Конфиг Umbriel не скопирован: $HOME/.config/umbriel/config.toml"
 fi
 
 say "Репозиторий CachyOS"
@@ -235,7 +234,7 @@ if command -v systemctl >/dev/null 2>&1; then
   sudo systemctl enable --now "ly@${LY_TTY}.service" 2>/dev/null ||
     warn "Не удалось включить ly@${LY_TTY}.service"
 fi
-echo "Ly будет появляться на ${LY_TTY}; сессия hyprland-uwsm доступна в списке."
+echo "Ly будет появляться на ${LY_TTY}; сессия umbriel доступна в списке."
 
 say "Определение видеокарты"
 gpu="unknown"

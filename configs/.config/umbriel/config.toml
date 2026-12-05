@@ -1,0 +1,253 @@
+# Umbriel config — переписано с Hyprland (hyprland.lua)
+# Исходник: ~/.config/hypr/hyprland.lua
+# Проверка: umbriel config validate
+# Документация: https://docs.noctalia.dev/umbriel/
+
+# ==============================================================================
+# General / Autostart
+[general]
+autostart = [
+  "sh -c 'pgrep -x xsettingsd >/dev/null || xsettingsd -c ~/.xsettingsd'",
+  "~/.local/bin/set-xcursor-xresources.sh",
+  "noctalia",
+  "easyeffects",
+  "discord",
+  "steam",
+  "Telegram",
+  "shelly-ui",
+]
+# XWayland включён по умолчанию (как в Hyprland).
+xwayland = true
+# Модальные диалоги привязаны к родителю (поведение по умолчанию в Umbriel).
+attach_modal_dialogs = true
+
+# ==============================================================================
+# Environment
+# HYPRCURSOR_SIZE из Hyprland не используется Umbriel; курсор настраивается в [input.cursor].
+[environment]
+QT_QPA_PLATFORMTHEME = "xdgdesktopportal"
+GTK_USE_PORTAL = "1"
+
+# ==============================================================================
+# Outputs (мониторы)
+# Hyprland:
+#   HDMI-A-1 1920x1080@100 0x0    scale 1
+#   HDMI-A-2 1920x1080@75  1920x0 scale 1
+[output.HDMI-A-1]
+mode = "1920x1080@100"
+position = [0, 0]
+scale = 1.0
+
+[output.HDMI-A-2]
+mode = "1920x1080@75"
+position = [1920, 0]
+scale = 1.0
+
+# Fallback для остальных мониторов (аналог output = "", preferred, auto, auto)
+# В Umbriel не задаётся отдельным правилом: незаданные выходы используют
+# предпочитаемый режим/масштаб автоматически.
+
+# ==============================================================================
+# Appearance (внешний вид)
+# Примечание: градиент рамки Hyprland (rgba(33ccffee)->rgba(00ff99ee), 45deg)
+# в Umbriel задаётся одним цветом; выбран основной цвет градиента.
+[appearance]
+border_width = 2
+corner_radius = 8
+# Hyprland: resize_on_border = false (в Umbriel отдельной опции нет).
+drag_opacity = 0.75
+opaque_fullscreen = true
+
+[colors.border]
+focused = "#33CCFFEE"
+unfocused = "#595959AA"
+
+[appearance.shadow]
+enabled = true
+# Hyprland: range=4, render_power=3, color=0xee1a1a1a (приближённо).
+softness = 10
+offset_x = 0
+offset_y = 0
+
+[colors]
+shadow = "#1A1A1AEE"
+
+# Blur: Hyprland size=3, passes=1, vibrancy=0.1696.
+[appearance.blur]
+enabled = true
+radius = 3
+passes = 1
+noise = 0.02
+brightness = 0.9
+contrast = 0.9
+saturation = 1.1
+
+# ==============================================================================
+# Animations
+# Hyprland использовал кастомные bezier/spring кривые. Umbriel имеет свою модель
+# анимаций; ниже включены анимации (как enabled=true) с близкими длительностями.
+[animation]
+enabled = true
+
+[animation.windows_in]
+enabled = true
+style = "popin"
+scale = 0.87
+
+[animation.windows_out]
+enabled = true
+style = "popin"
+scale = 0.87
+
+[animation.windows_move]
+enabled = true
+
+[animation.windows_resize]
+enabled = true
+
+[animation.workspaces]
+enabled = true
+style = "slide"
+
+# ==============================================================================
+# Layout
+# Скроллящий тайлинг (бесконечная лента колонок) вместо stacking/dwindle.
+[layout]
+mode = "scrolling"
+gap = 5
+extent_presets = [0.333, 0.5, 0.667]
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+scroll_step = 120
+# center_focused = "never" # можно поставить "always" для центрирования активной колонки
+
+[layout.master]
+new_becomes_master = true
+
+# ==============================================================================
+# Input
+[input.keyboard]
+layout = "us,ru"
+options = "grp:alt_shift_toggle"
+numlock_toggle = true
+
+[input.mouse]
+# Hyprland: sensitivity=0, accel_profile="flat"
+sensitivity = 0.0
+accel_profile = "flat"
+
+[input.touchpad]
+natural_scroll = false
+
+[input.focus]
+# Hyprland: follow_mouse = 1
+follows_mouse = "sloppy"
+
+[input.cursor]
+theme = "Bibata-Modern-Ice"
+size = 24
+
+# ==============================================================================
+# Keybinds
+# Таблица keybinds заменяет встроенный набор, поэтому здесь перечислены все нужные бинды.
+[keybinds]
+
+# Приложения / сессия
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+M" = { action = "spawn sh -c \"command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || umbriel msg session-quit\"", repeat = false }
+"Mod+T" = { action = "spawn kitty", repeat = false }
+"Mod+E" = { action = "spawn dolphin", repeat = false }
+"Mod+B" = { action = "spawn google-chrome-stable", repeat = false }
+
+# Окна / layout
+# Hyprland: Win+A — fullscreen maximized toggle только для плавающего окна (кастомная Lua-функция).
+# В Umbriel прямого условия "только floating" нет; ближайший аналог:
+"Mod+A" = { action = "window-toggle-maximize-to-edges", repeat = false }
+"Mod+W" = { action = "window-toggle-floating", repeat = false }
+"Mod+D" = { action = "window-toggle-maximize", repeat = false }
+"Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
+# Hyprland: pseudo (dwindle) — в Umbriel аналога нет.
+# "Mod+P" = "pseudo"
+# "Mod+J" = "layout-toggle-split" # для dwindle; при scrolling не нужен
+
+# Noctalia / утилиты
+"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+X" = { action = "spawn noctalia msg panel-toggle control-center system", repeat = false }
+"Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+"Mod+Escape" = { action = "spawn kitty -e btop", repeat = false }
+
+# Фокус (стрелки)
+"Mod+Left" = "window-focus-left"
+"Mod+Right" = "window-focus-right"
+"Mod+Up" = "window-focus-up"
+"Mod+Down" = "window-focus-down"
+
+# Перемещение окон (dwindle/master)
+"Mod+Shift+Left" = "column-move-left"
+"Mod+Shift+Right" = "column-move-right"
+"Mod+Shift+Up" = "window-move-up"
+"Mod+Shift+Down" = "window-move-down"
+
+# Воркспейсы 1-10
+"Mod+1" = "workspace-switch 1"
+"Mod+2" = "workspace-switch 2"
+"Mod+3" = "workspace-switch 3"
+"Mod+4" = "workspace-switch 4"
+"Mod+5" = "workspace-switch 5"
+"Mod+6" = "workspace-switch 6"
+"Mod+7" = "workspace-switch 7"
+"Mod+8" = "workspace-switch 8"
+"Mod+9" = "workspace-switch 9"
+"Mod+0" = "workspace-switch 10"
+
+"Mod+Shift+1" = "window-move-to-workspace 1"
+"Mod+Shift+2" = "window-move-to-workspace 2"
+"Mod+Shift+3" = "window-move-to-workspace 3"
+"Mod+Shift+4" = "window-move-to-workspace 4"
+"Mod+Shift+5" = "window-move-to-workspace 5"
+"Mod+Shift+6" = "window-move-to-workspace 6"
+"Mod+Shift+7" = "window-move-to-workspace 7"
+"Mod+Shift+8" = "window-move-to-workspace 8"
+"Mod+Shift+9" = "window-move-to-workspace 9"
+"Mod+Shift+0" = "window-move-to-workspace 10"
+
+# Scratchpad (Hyprland special workspace "magic")
+"Mod+C" = "scratchpad-toggle"
+# "Mod+Shift+C" = { action = "spawn /home/h4ze404/.local/bin/hidden-desktop.py", repeat = false } # legacy Hyprland script, removed
+
+# Скриншот
+"Mod+Shift+S" = { action = "spawn /home/h4ze404/.local/bin/screenshot.sh", repeat = false }
+
+# Скролл ленты (scrolling layout) колесом мыши
+"Mod+WheelUp" = "layout-scroll-left"
+"Mod+WheelDown" = "layout-scroll-right"
+
+# Перемещение/ресайз мышью в Hyprland были на Mod+LMB/RMB (mouse:272/273).
+# В Umbriel drag/resize мышью работает нативно (Mod+drag), отдельный bind не требуется.
+
+# Медиа / громкость / яркость
+"XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", allow_when_locked = true }
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn brightnessctl -e4 -n2 set 5%+", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn brightnessctl -e4 -n2 set 5%-", allow_when_locked = true }
+
+# Playerctl
+"XF86AudioNext" = { action = "spawn playerctl next", allow_when_locked = true }
+"XF86AudioPause" = { action = "spawn playerctl play-pause", allow_when_locked = true }
+"XF86AudioPlay" = { action = "spawn playerctl play-pause", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn playerctl previous", allow_when_locked = true }
+
+# Screen recorder (Noctalia plugin)
+"Mod+Shift+R" = { action = "spawn noctalia msg plugin noctalia/screen_recorder:service all toggle", repeat = false }
+
+# ==============================================================================
+# Window rules
+# Hyprland: suppress maximize requests from all apps.
+# В Umbriel нет прямого аналога suppress_event=maximize; поведение отличается.
+# Если нужно — можно добавить правила под конкретные приложения.
+
+# Hyprland: fix-xwayland-drags (no_focus для пустых XWayland floating окон).
+# В Umbriel отдельного правила no_focus нет; оставлено как заметка.

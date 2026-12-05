@@ -22,8 +22,8 @@ gnome-disk-utility
 gpu-screen-recorder
 grim
 gst-plugin-pipewire
-hyprland
-hyprpolkitagent
+umbriel
+polkit-gnome
 intel-ucode
 jq
 kde-gtk-config
@@ -77,7 +77,7 @@ wireplumber
 wl-clipboard
 wpa_supplicant
 wtype
-xdg-desktop-portal-hyprland
+xdg-desktop-portal-umbriel
 yay
 yt-dlp
 zram-generator

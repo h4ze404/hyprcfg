@@ -43,7 +43,6 @@ configs/home/.bashrc
 configs/home/.config/environment.d/99-nvidia-shader-cache.conf
 configs/home/.hidden
 configs/home/.icons/default/index.theme
-configs/home/.local/bin/hidden-desktop.py
 configs/home/.local/bin/hyprcfg-discord-fix
 configs/home/.local/bin/screenshot.sh
 configs/home/.local/bin/set-xcursor-xresources.sh
@@ -60,3 +59,5 @@ system/hosts
 system/scx_loader.toml
 configs/.config/shelly/config.json
 configs/.config/shelly/settings.json
+configs/.config/umbriel/config.toml
+configs/.config/xdg-desktop-portal/umbriel-portals.conf
