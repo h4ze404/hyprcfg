@@ -84,20 +84,18 @@ saturation = 1.1
 
 # ==============================================================================
 # Animations
-# Hyprland использовал кастомные bezier/spring кривые. Umbriel имеет свою модель
-# анимаций; ниже включены анимации (как enabled=true) с близкими длительностями.
 [animation]
 enabled = true
 
 [animation.windows_in]
 enabled = true
 style = "popin"
-scale = 0.87
+scale = 0.9
 
 [animation.windows_out]
 enabled = true
 style = "popin"
-scale = 0.87
+scale = 0.9
 
 [animation.windows_move]
 enabled = true
@@ -108,6 +106,13 @@ enabled = true
 [animation.workspaces]
 enabled = true
 style = "slide"
+
+[animation.layers]
+enabled = true
+duration_ms = 200
+
+[animation.overview]
+enabled = true
 
 # ==============================================================================
 # Layout
@@ -176,6 +181,8 @@ size = 24
 "Mod+X" = { action = "spawn noctalia msg panel-toggle control-center system", repeat = false }
 "Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
 "Mod+Escape" = { action = "spawn kitty -e btop", repeat = false }
+"Mod+Tab" = "overview-toggle"
+"Mod+Slash" = "cheatsheet-toggle"
 
 
 # Фокус мониторов (быстрое переключение на второй монитор)
