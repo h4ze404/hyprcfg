@@ -111,6 +111,7 @@ Control Center: скрыты вкладки `monitor`, `power`, `network`, `blue
 | `SUPER + D` | Maximize (toggle) |
 | `SUPER + F` | Fullscreen (toggle) |
 | `SUPER + стрелки` | Фокус окна |
+| `SUPER + SHIFT + A/D` | Фокус влево/вправо (альтернатива стрелкам) |
 | `SUPER + SHIFT + стрелки` | Перемещение окна/колонки |
 | `SUPER + Z` | Переключиться на следующий монитор |
 | `SUPER + SHIFT + Z` | Перенести окно на следующий монитор |

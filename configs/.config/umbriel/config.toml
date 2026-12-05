@@ -194,6 +194,9 @@ size = 24
 "Mod+Right" = "window-focus-right"
 "Mod+Up" = "window-focus-up"
 "Mod+Down" = "window-focus-down"
+# Фокус (A/D)
+"Mod+Shift+A" = "window-focus-left"
+"Mod+Shift+D" = "window-focus-right"
 
 # Перемещение окон (dwindle/master)
 "Mod+Shift+Left" = "column-move-left"
