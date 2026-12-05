@@ -160,7 +160,6 @@ size = 24
 
 # Приложения / сессия
 "Mod+Q" = { action = "window-close", repeat = false }
-"Mod+M" = { action = "spawn sh -c \"command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || umbriel msg session-quit\"", repeat = false }
 "Mod+T" = { action = "spawn kitty", repeat = false }
 "Mod+E" = { action = "spawn dolphin", repeat = false }
 "Mod+B" = { action = "spawn google-chrome-stable", repeat = false }
@@ -270,6 +269,6 @@ size = 24
 # Window rules
 # XDG portals — плавающие и компактные.
 [[window_rule]]
-match = { app_id = ["xdg-desktop-portal-gtk", "xdg-desktop-portal-kde", "xdg-desktop-portal-gnome", "xdg-desktop-portal-wlr"] }
+match = { app_id = ["xdg-desktop-portal-gtk", "xdg-desktop-portal-kde", "xdg-desktop-portal-gnome", "xdg-desktop-portal-wlr", "xdg-desktop-portal-umbriel"] }
 default_floating = true
 default_floating_size = { width = 0.45, height = 0.55 }

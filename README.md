@@ -95,7 +95,6 @@ Control Center: скрыты вкладки `monitor`, `power`, `network`, `blue
 | Клавиши | Действие |
 | --- | --- |
 | `SUPER + Q` | Закрыть окно |
-| `SUPER + M` | Выход из сессии |
 | `SUPER + T` | Терминал (`kitty`) |
 | `SUPER + E` | Файловый менеджер (`dolphin`) |
 | `SUPER + B` | Браузер (`google-chrome-stable`) |
