@@ -179,8 +179,8 @@ size = 24
 
 
 # Фокус мониторов (быстрое переключение на второй монитор)
-"Mod+O" = "output-focus-next"
-"Mod+Shift+O" = "window-move-to-output-next"
+"Mod+Z" = "output-focus-next"
+"Mod+Shift+Z" = "window-move-to-output-next"
 "Mod+Ctrl+Left" = "output-focus-left"
 "Mod+Ctrl+Right" = "output-focus-right"
 # Фокус (стрелки)
